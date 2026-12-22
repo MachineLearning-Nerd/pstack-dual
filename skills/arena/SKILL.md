@@ -34,7 +34,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one fresh read-only judge that wrote no candidate. It inherits the current chat's model; resolve `arena cross-judge pool` through pstack-harness only for its effort. This is independent same-model judgment, not a judge from another vendor, so never describe it as model diversity. If the host cannot spawn the judge, skip it, pick the base alone in Phase D, and say so. The judge sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with your reading in Phase D. Don't spawn it while candidates are still writing.
+After all Phase B candidates complete, spawn one fresh read-only judge that wrote no candidate. It inherits the current chat's model; resolve `arena cross-judge pool` through pstack-harness only for its effort. This is independent same-model judgment, not a judge from another vendor, so never describe it as model diversity. If the host cannot spawn the judge, skip it, pick the base alone in Phase D, and report the missing independent review. Otherwise have the judge score each candidate by path against the frozen rubric and recommend a base.
 
 ## Phase D: Pick a base
 

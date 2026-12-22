@@ -77,6 +77,21 @@ def generate(destination: Path) -> None:
         shutil.copytree(ROOT / "upstream/cursor-team-kit/skills" / name, skills / name)
     for path in sorted(skills.rglob("*.md")):
         path.write_text(adapt(path.read_text()))
+    # Hillclimb remains a portable experiment, not a standing permission to publish.
+    hill = skills / "poteto-mode/playbooks/hillclimb.md"
+    body = hill.read_text()
+    for before, after in (
+        ("using your configured hillclimb model (default `inherit-parent`) with a tight scope. Pick each subagent's reasoning level for the job, per the Subagents section.",
+         "with a tight scope. Inherit the current model; resolve the configured hillclimb effort through pstack-harness."),
+        ("One commit per accepted fix", "Only when commits are authorized, make one per accepted fix"),
+        ("borrow only the wake mechanism from the Autonomous run playbook", "use a wake mechanism only if separately authorized, as described in the Autonomous run playbook"),
+        ("Run **Opening a PR** with the accepted commits stacked in the order they landed.",
+         "Report the verified diff and accepted changes in order. Use **Opening a PR** only if publication was explicitly authorized."),
+    ):
+        if body.count(before) != 1:
+            raise ValueError("missing or duplicate hillclimb port anchor: " + before)
+        body = body.replace(before, after)
+    hill.write_text(body)
     for path in sorted((ROOT / "overrides").rglob("*")):
         if path.is_file():
             target = skills / path.relative_to(ROOT / "overrides")
@@ -92,32 +107,16 @@ def generate(destination: Path) -> None:
         if path.parent.name == "arena":
             body = replace_once(
                 body,
-                r"^3\. Pick the runners\..*?(?=\n)",
+                r"^3\. Pick the runners from [^\n]*$",
                 "3. Pick the runners. Resolve `arena runners` through pstack-harness and spawn one runner per resolved arm. Every runner inherits the current chat's model; omit the model argument. If a spawn fails, drop that seat and say so; with fewer than two runners left, add one more arm on the current chat's model. Spawn more runners when the arena covers multiple design directions. Pick each runner's effort per [the effort contract](../pstack-harness/SKILL.md#task-difficulty-and-effort).",
                 "arena runner selection step",
             )
             body = replace_once(
                 body,
-                r"^After all Phase B candidates complete, choose one model.*?did not run\. ",
-                "After all Phase B candidates complete, spawn one fresh read-only judge that wrote no candidate. It inherits the current chat's model; resolve `arena cross-judge pool` through pstack-harness only for its effort. This is independent same-model judgment, not a judge from another vendor, so never describe it as model diversity. If the host cannot spawn the judge, skip it, pick the base alone in Phase D, and say so. ",
+                r"^After all Phase B candidates complete, spawn one readonly judge [^\n]*$",
+                "After all Phase B candidates complete, spawn one fresh read-only judge that wrote no candidate. It inherits the current chat's model; resolve `arena cross-judge pool` through pstack-harness only for its effort. This is independent same-model judgment, not a judge from another vendor, so never describe it as model diversity. If the host cannot spawn the judge, skip it, pick the base alone in Phase D, and report the missing independent review. Otherwise have the judge score each candidate by path against the frozen rubric and recommend a base.",
                 "arena cross-judge selection paragraph",
             )
-        if path.parent.name == "poteto-mode":
-            body = replace_once(
-                body,
-                r"^\*\*Defaults for every `Task` call\.\*\*.*?(?=\n\n|\Z)",
-                "**Defaults for delegation.** Use native agents with file pointers, bounded scope, and the actual host's read-only or implementation persona. Every delegate inherits the current chat's model; omit the model argument. Resolve each role through pstack-harness for effort and panel size. Legacy model selections are ignored and reported. Use background execution only when supported, and wait for actual completed results. The user controls model selection in the chat.",
-                "delegation defaults paragraph",
-            )
-            body = replace_once(
-                body,
-                r"^\*\*Match the model to the job\.\*\*.*?(?=\n\n|\Z)",
-                "**Match effort to the job.** Assess each delegate's task difficulty and urgency before spawning. Follow [the effort contract](../pstack-harness/SKILL.md#task-difficulty-and-effort). Use the resolved effort exactly when the host supports it; null inherits the parent. Keep the current chat's model, preserve user settings, and report unavailable effort or speed controls.",
-                "effort selection paragraph",
-            )
-            if body.count("## Non-negotiables") != 1:
-                raise ValueError("upstream adaptation requires exactly one Non-negotiables heading")
-            body = body.replace("## Non-negotiables", "## Review routing\n\nA request to review a diff, branch, or PR uses playbooks/code-review.md and\npstack-review. It remains read-only and does not enter the Babysit lifecycle.\nCore feature and bug-fix playbooks govern their design gates and local completion.\nSubstantial features compare designs with architect and use arena when multiple\nimplementation shapes are valid. Bug fixes crossing a function boundary use\narchitect. The documented narrow-question and mechanical-edit shortcuts take\nprecedence over general triggers below. Every delegate uses the current chat's\nmodel. PR creation and commits require the user's requested scope.\n\n## Non-negotiables", 1)
         path.write_text("---" + header + "---\n" + body)
         license_source = ROOT / ("upstream/cursor-team-kit/LICENSE" if path.parent.name in {"deslop", "control-cli", "control-ui"} else "LICENSE")
         shutil.copyfile(license_source, path.parent / "LICENSE")

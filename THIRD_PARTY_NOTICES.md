@@ -1,7 +1,7 @@
 # Attribution
 
 This derivative starts from cursor/plugins commit
-`bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`, pstack version 0.15.42.
+`aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`, pstack version 0.15.51.
 
 * pstack: Lauren Tan (poteto), MIT, upstream/pstack/LICENSE.
 * deslop, control-cli, control-ui: Cursor, MIT, upstream/cursor-team-kit/LICENSE.

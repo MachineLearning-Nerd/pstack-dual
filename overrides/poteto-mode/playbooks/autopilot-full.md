@@ -1,0 +1,3 @@
+# Autopilot Full
+
+Freeze named PRs, dependency order, base, permitted actions, budget and finish condition. A workflow name or plan does not authorize publication or merge. Use one owner per isolated worktree. Authorized native delegates inherit the current model and resolve configured effort. Verify each exact head independently. Follow opening-a-pr and shipping only for authorized actions. Stop on changed scope, ambiguity, conflict or exhausted budget. No force push, permission escalation, outside delegation, hosted jobs or persistent watchers by implication. Report verified results and outstanding steps.

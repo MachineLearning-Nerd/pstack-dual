@@ -37,7 +37,7 @@ delegation in each host. Installed payload validation and all 11 rendered native
 agent definitions were checked from a separate temporary installation. The pinned
 upstream update command was exercised without changing the selected source version.
 
-Those live receipts were recorded for the 0.15.15 source. The 0.15.17, 0.15.25, 0.15.29, 0.15.32 and 0.15.42
+Those live receipts were recorded for the 0.15.15 source. The 0.15.17, 0.15.25, 0.15.29, 0.15.32, 0.15.42 and 0.15.51
 updates use package and unit checks; no new live result or unchanged agent behavior is
 implied. See [the source comparison](PARITY.md) for the remaining differences.
 
@@ -116,3 +116,11 @@ isolated cache and explicit approval for the network.
 These receipts do not establish live LLM behavior, a formal proof, actual PNG
 output, or a rendered ketchup-video. The two new workflows retain those runtime
 prerequisites and limits in their skill and native host instructions.
+
+## 0.15.51 verification
+
+The official input is `cursor/plugins@aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`. All 647 locked source files passed the hash/coverage audit, with 46 file-specific reviews. Rebuilding produced no generated differences. Both disposable, single-host installs and their doctor commands passed: 67 licensed skills with valid references, actual per-project worker paths and no edits to a user's install.
+
+The Python fixture suite passed **71/71**, including changed-source rollback, installer behavior with spaces, native wrapper and reviewer scope, and scratch-boundary controls. Five Node 24.24.0 Lean diagram suites (`lean-{cli,attribute,deps,steps,view}.test.ts`) passed **54/54**, using golden corpus replay and synthetic fixtures or a mocked local toolchain. Their fast-check 4.5.3 development dependency was installed only in the disposable copy with lifecycle scripts disabled.
+
+No live model evaluation, Claude Code runtime invocation, real Lean elaboration, TLC model check or external rendering was performed. The optional render/property suite was not completed: it provisions its own rendering packages. These receipts establish package/fixture behavior, not model quality, native Windows execution, proof correctness or live discovery in either host.

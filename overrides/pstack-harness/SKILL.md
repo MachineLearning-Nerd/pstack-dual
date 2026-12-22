@@ -80,7 +80,7 @@ spawn when supported; otherwise use the bounded separate-process fallback.
 
 ## Isolation and fallbacks
 
-Native subagents are preferred. If unavailable, a separate `codex exec` or
+Native subagents are preferred. With explicit authorization for the additional process, if unavailable a separate `codex exec` or
 `claude -p` process may implement a bounded brief only when the actual parent
 model identity is known and can be selected unchanged, with the same permission
 scope. A CLI default or guessed model is insufficient. If that identity cannot
@@ -103,34 +103,13 @@ Re-read the mode and active playbook after context compaction or a session hando
 Use a host loop only if it exists, and otherwise state that re-invocation is manual.
 Do not start timers or unattended publishing just because a playbook mentions them.
 
-For transcripts, use the current session's known path first. Claude's project
-store is under `~/.claude/projects/`; Codex's store is under `$CODEX_HOME/sessions`
-or `~/.codex/sessions`. For Codex, select records whose session metadata `cwd`
-belongs to this project before reading messages. Claude workspace encoding can
-vary by release: verify the directory's recorded workspace. Never bulk-read
-other projects' messages. If session access is unavailable, use the current
-conversation and say which evidence is missing.
+Use only the current visible exchange, a user-supplied handoff or explicitly selected, authorized project evidence. Never enumerate or read private host session stores. If available evidence is incomplete, describe the gap.
 
 Drive the product's actual entry point. Reuse a project verification skill or the
 bundled control-cli/control-ui skills, and capture before/after evidence. A green
 test that did not run assertions is not proof. Read-only investigation and review
 may run safe commands but must not edit project files. Preserve explicit scope;
 the skill's autonomy language never grants external actions on its own.
-
-## Orchestrate
-
-The Orchestrate playbook names Cursor features: the Project tracker (`notes.md`),
-the Project store, PR and CI event subscriptions, and cloud workers. None are
-portable. Keep the program's state in a `notes.md` the user approves, in a
-scratch or project location outside managed bundle paths, and re-read it after
-compaction. Use local workers in isolated worktrees as described above. Without
-event subscriptions, check live PR state with `gh pr view` and `gh pr checks`
-when the user's scope includes the forge, or with the bundled
-`poteto-mode/scripts/watch-pr/watch-pr` helper in `--status-only` mode. Do not
-start unattended polling loops, timers, merges, or pushes because the playbook
-describes a standing program.
-A verifier "on a different model family" is an independent same-model verifier
-here; say so.
 
 ## Skill changes and optional runtimes
 
@@ -143,6 +122,8 @@ and regenerate, rather than editing generated `skills/`. For an independent
 skill copy, choose an unmanaged project or user skill directory and preserve
 existing managed links and unrelated skills. Reflection still requires approval
 of the accepted edits and does not open a PR or push.
+
+Never install a toolchain, invoke remote services, or run untrusted project code implicitly. For Lean or TLC, first verify local prerequisites, explicit project trust and approved isolated paths. Stop if permissions or prerequisites are missing.
 
 The `statechart` skill bundles a POSIX launcher, `scripts/statechart`, that runs
 its TypeScript with Node 22.18+ (or 23.6+), Bun 1.1.5+, or Deno 2.0+ and no build
@@ -160,6 +141,5 @@ videos must come from actual captured artifacts.
 
 The bundled `worktree-audit.sh` inspects Cursor transcript locations. Missing
 Cursor evidence does not establish that a Codex or Claude worktree is inactive.
-Before cleanup, inspect the actual git state and the relevant host's scoped
-session evidence. Report uncertain ownership and preserve a worktree when its
+Before cleanup, inspect the actual git state and user-selected evidence. Report uncertain ownership and preserve a worktree when its
 activity cannot be established.

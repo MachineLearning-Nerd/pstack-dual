@@ -38,6 +38,22 @@ class RuntimeTests(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertTrue((ROOT / "skills" / target).is_file())
 
+    def test_worker_briefs_and_manual_skills_in_both_host_layouts(self) -> None:
+        pstack.install(self.root, list(pstack.HOSTS))
+        bundle = self.root / ".pstack-dual/bundle/skills"
+        worker = bundle / "poteto-mode/worker.md"
+        self.assertTrue(worker.is_file())
+        self.assertIn("bounded brief", worker.read_text())
+        for host in pstack.HOSTS:
+            for name, body in pstack.native_agents(self.root, host).items():
+                with self.subTest(host=host, name=name):
+                    self.assertIn(str(worker), body.decode() if isinstance(body, bytes) else body)
+        for name in ("no-prose", "reframe"):
+            for directory in (".agents", ".claude"):
+                skill = self.root / directory / "skills" / name
+                self.assertIn("disable-model-invocation: true", (skill / "SKILL.md").read_text())
+                self.assertIn("allow_implicit_invocation: false", (skill / "agents/openai.yaml").read_text())
+
     def test_missing_indexed_principle_and_playbook_fail_validation(self) -> None:
         bundle = self.root / "skills"
         shutil.copytree(ROOT / "skills", bundle)
@@ -246,7 +262,13 @@ class RuntimeTests(unittest.TestCase):
         for relative in sorted(original_files):
             if relative.suffix != ".md":
                 with self.subTest(file=str(relative)):
-                    self.assertEqual((installed / relative).read_bytes(), (original / relative).read_bytes())
+                    source = original / relative
+                    ledger = json.loads((ROOT / "upstream-reviews.json").read_text())
+                    review = ledger["reviews"].get("pstack/skills/" + relative.as_posix(), {})
+                    if review.get("disposition") == "overridden":
+                        self.assertIn("overrides/" + relative.as_posix(), review["evidence"])
+                        source = ROOT / "overrides" / relative
+                    self.assertEqual((installed / relative).read_bytes(), source.read_bytes())
         for name in sorted(path.parent.name for path in original.glob("*/SKILL.md")):
             for host in (".agents", ".claude"):
                 link = self.root / host / "skills" / name

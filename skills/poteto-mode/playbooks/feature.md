@@ -15,7 +15,7 @@ Read pstack-harness for native mechanics and its
    owner, who delegates internally after blocking steps. Parent-level parallel
    work produces independent artifacts. Use fresh owners instead of interrupt chains.
 4. Give a bounded implementation worker explicit file scope and acceptance criteria.
-   Resolve feature or hardest tasks as appropriate. Use independent worktrees for
+   Resolve the feature role for configured effort. Use independent worktrees for
    concurrent writers; serialize if isolation is unavailable. When a substantial
    implementation has multiple valid shapes, use arena for at least two candidates
    and independent cross-judging. Every candidate and judge inherits the current

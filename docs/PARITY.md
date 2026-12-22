@@ -1,11 +1,11 @@
-# How pstack-dual differs from pstack 0.15.42
+# How pstack-dual differs from pstack 0.15.51
 
 The original source is pinned to official cursor/plugins commit
-`bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`, pstack 0.15.42.
+`aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`, pstack 0.15.51.
 The complete pstack source is preserved in `upstream/pstack/`.
 `upstream.lock.json` records every imported file's hash.
 
-All 58 original top-level skills and all their supporting files are present in
+All 60 original top-level skills and all their supporting files are present in
 the generated package. The seven additions are control-cli, control-ui, deslop,
 create-skill, pstack-harness, pstack-review, and weed. The first three come from
 the same official Cursor commit. The next three provide portable authoring,
@@ -17,17 +17,19 @@ instructions and packaging. It does not prove every workflow runs on both hosts.
 
 ## The release changes are included
 
-The current snapshot preserves all 560 pstack source files. The generated bundle
-contains 65 skills. The required cursor-team-kit skills are unchanged from 0.15.25.
-The [release-by-release review](RELEASES.md) accounts for 0.15.26 through 0.15.42,
+The current snapshot preserves all 643 pstack source files. The generated bundle
+contains 67 skills. The required cursor-team-kit skills are unchanged from 0.15.25.
+The [release-by-release review](RELEASES.md) accounts for 0.15.26 through 0.15.51,
 including both formal-verification skills, complete ketchup decision lists,
 sharpen's prompt-only contract, corrected principles and TypeScript guidance.
 The new upstream Claude adapter is packaged as historical reference; the portable
 host contract remains authoritative.
 
+The 0.15.43–0.15.51 releases add the shared worker briefing, reframe, no-prose, a Lean 4 statechart input, and explicit eval controls. The portable worker inherits the chat model, follows the actual scope and approvals, and preserves requested draft status. See the [release decisions](RELEASES.md#01543-through-01551).
+
 The 0.15.33 through 0.15.42 update replaces statechart with a TypeScript
 compiler, cuts how and why to one file each, makes interrogate keep only
-run-proven findings, and makes Orchestrate agentic. All statechart sources, tests,
+run-proven findings, and at the time made Orchestrate agentic (the newer upstream release removes that playbook). All statechart sources, tests,
 and corpus fixtures are included. The launcher needs Node 22.18+, Bun, or Deno;
 model checking needs TLC and Java, which are not bundled. The earlier 0.15.30
 through 0.15.32 update added statechart and ketchup-video. Video rendering and host embedding depend on local capabilities.
@@ -141,7 +143,7 @@ Overnight orchestration, transcript mining, bot UI, and other advanced workflows
 remain present as an experimental library. The supported verification target
 is investigation, bug fix, feature, and read-only review. Existing live receipts
 were recorded before this source update. No new live evaluation is claimed for
-0.15.17, 0.15.25, 0.15.29, 0.15.32, 0.15.42, or the current-chat-only model policy. Package checks and synthetic
+0.15.17, 0.15.25, 0.15.29, 0.15.32, 0.15.42, 0.15.51, or the current-chat-only model policy. Package checks and synthetic
 native-event tests do not establish live agent behavior under these instructions.
 
 ## Checks to repeat

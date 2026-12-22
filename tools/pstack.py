@@ -133,14 +133,15 @@ def native_agents(root: Path, host: str) -> dict[str, bytes]:
     bundle = root / ".pstack-dual/bundle/skills"
     mode = bundle / "poteto-mode/SKILL.md"
     harness = bundle / "pstack-harness/SKILL.md"
+    worker = bundle / "poteto-mode/worker.md"
     review = bundle / "pstack-review/SKILL.md"
     briefs = {
         "poteto-agent": ("Implement bounded pstack tasks with behavioral verification.",
-                         f"Read {mode} in full before working, including its inline Principles index, and read {harness}. The parent chat owns the playbook and worklist. Execute only the parent's bounded brief, and read each leaf principle skill you apply. Respect the user's explicit scope and actual permissions."),
+                         f"Read {worker} first. Read {mode} in full before working, including its inline Principles index, and read {harness}. The parent chat owns the playbook and worklist. Execute only the parent's bounded brief, and read each leaf principle skill you apply. Respect the user's explicit scope and actual permissions."),
         "pstack-reviewer": ("Read-only independent review of scoped artifacts.",
-                            f"Read {review} and {harness}. Remain read-only. Find reachable defects and cite evidence; do not edit, commit, or publish."),
+                            f"Read {worker} first. Read {review} and {harness}. Remain read-only. Find reachable defects and cite evidence; do not edit, commit, or publish."),
         "comment-sicko": ("Review comments in the scoped diff without editing code.",
-                          f"Read {bundle / 'pstack-harness/references/comment-sicko.md'} and {harness}. Report findings only; do not edit files.")}
+                          f"Read {worker} first. Read {bundle / 'pstack-harness/references/comment-sicko.md'} and {harness}. Report findings only; do not edit files.")}
     files = {}
     for name, (description, prompt) in briefs.items():
         if host == "codex":
@@ -156,7 +157,7 @@ def native_agents(root: Path, host: str) -> dict[str, bytes]:
             files[f".claude/agents/{name}.md"] = body.encode()
     if host == "claude-code":
         for effort in sorted(EFFORTS - {"ultra"}):
-            body = f"---\nname: pstack-effort-{effort}\ndescription: Pstack delegate with {effort} reasoning effort; takes the persona from its brief.\neffort: {effort}\n---\n\nFollow the provided persona, bounded scope, and {harness}.\n"
+            body = f"---\nname: pstack-effort-{effort}\ndescription: Pstack delegate with {effort} reasoning effort; takes the persona from its brief.\neffort: {effort}\n---\n\nRead {worker} first. Follow the provided persona, bounded scope, and {harness}.\n"
             files[f".claude/agents/pstack-effort-{effort}.md"] = body.encode()
     return files
 

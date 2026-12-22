@@ -1,0 +1,3 @@
+# Shipping
+
+Freeze the explicitly authorized queue, base branches, exact heads and dependencies. A green check is not permission to merge. Verify user-facing behavior, required CI and independent review when available. Stop at failed or unknown prerequisites. Recheck a changed head or base, rerun affected verification, and obtain fresh authority for changed scope. Merge only authorized verified heads bottom-up. Do not add another PR, bypass protections, retarget, rewrite history, enable auto-merge, sign, tag or publish packages by implication. Verify each resulting base and merge; queued is not merged.

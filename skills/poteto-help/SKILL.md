@@ -37,6 +37,12 @@ before acting. Use [sharpen](../sharpen/SKILL.md) to rewrite a prompt with exper
 methods, primary material and an outside correctness check. It returns only the
 rewritten prompt and does not execute the task or decide the user's preferences.
 
+Use [reframe](../reframe/SKILL.md) to name the problem in expert terms,
+compare adjacent fields, and rewrite the description without doing the work.
+Use [no-prose](../no-prose/SKILL.md) to audit existing agent guidance and
+propose tests or blinded ablations. The audit does not change instructions or
+start live trials. Both are explicitly invoked, not implicit cleanups.
+
 Use [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md)
 for a race, invariant or other property tests rarely reach. It creates a local
 check with explicit bounds, code links and a demonstrated failing variant. Use
@@ -46,7 +52,9 @@ does not prove current code correct. Formal verification tools are not bundled.
 Use [statechart](../statechart/SKILL.md) to check a TLA+ model and show what the
 user sees as a Mermaid chart, with the shortest path to each state that breaks a
 rule. Its TypeScript launcher is bundled and needs Node 22.18+, Bun 1.1.5+, or
-Deno 2.0+. TLC and Java are separate runtime tools.
+Deno 2.0+. TLC and Java are separate runtime tools. Statechart also has a
+Lean 4 proof-report path; report toolchain availability separately and never
+install a toolchain as a side effect of this help request.
 
 Use [weed](../weed/SKILL.md) to find patterns agents copy, such as duplicates,
 escape hatches, and quick-fix patches. It migrates callers to one way, deletes
