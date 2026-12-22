@@ -124,40 +124,22 @@ A counterexample in model terms convinces you. The PM or designer who owns the b
 /statechart what the user sees when they edit a note offline
 ```
 
-[`/statechart`](../../skills/statechart/SKILL.md) draws a Mermaid statechart of what the user sees, generated from a TLA+ model, so the picture and the checked model can't drift apart. The reader's rules ("you never see Synced while you're offline") become invariants. The chart marks each state that breaks a rule, and the report gives the shortest path to it in the reader's words. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug.
+[`/statechart`](../../skills/statechart/SKILL.md) draws a Mermaid statechart of what the user sees, generated from a TLA+ model, so the picture and the checked model can't drift apart. The reader's rules ("you never see Synced while you're offline") become invariants. The chart marks each state that breaks a rule, and the report gives the shortest path to it in the reader's words. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug. It also compiles a Lean 4 proof into a lemma dependency flowchart and proof tree, flagging unproven gaps, failing steps, native code, and custom axioms.
 
 ## Open the PR
 
 ```text
-/poteto-mode open the pr. small ordered commits, evidence in the description.
+/poteto-mode open a draft PR into main for this branch. Summarize the scope and test evidence.
 ```
 
-The [Opening a PR playbook](../../skills/poteto-mode/playbooks/opening-a-pr.md) works from a worktree, rebases the work into small ordered commits, cleans the diff, unslops the prose, and returns the PR link. Five narrow PRs beat one fat one, and stacked follow-ups beat a growing branch.
+[Opening a PR](../../skills/poteto-mode/playbooks/opening-a-pr.md) checks the authorized repository, range, audience and verification. Preserve the requested draft or ready status. Prefer draft when checks are incomplete and the user has not specified status. Local-only work ends with a diff and evidence, not a PR. Opening one does not start monitoring or grant permission to merge.
 
 ## Drive the PR to merge-ready with Babysit
 
-An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [Babysit playbook](../../skills/poteto-mode/playbooks/babysit.md):
-
-```text
-/poteto-mode babysit this pr. get it green.
-```
-
-Babysit watches the PR, with a bundled watcher on GitHub or the Origin CLI when it's available, and takes blockers in order: conflicts, then review threads, then CI. Every known fix batches into one push, so the checks restart once instead of after every fix. The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, and noise gets dismissed with the disproof posted on the thread. When all you want is status, ask smaller and Babysit answers without starting the loop:
-
-```text
-/poteto-mode check on pr 123. anything outstanding?
-```
-
-Babysit stops at merge-ready. It never merges, even with everything green, because merging is a different decision.
+A [Babysit](../../skills/poteto-mode/playbooks/babysit.md) check is one read-only pass. Inspect conflicts, unresolved review threads, the checks on the exact head, and the forge's merge verdict. A green list of checks is not proof of owner approval. Use a drive loop, post replies or push repairs only within explicit authorization. Never merge, rebase or force-push while babysitting.
 
 ## Land the stack with Shipping
 
-Green is not the same as safe. When you're ready to land, say so:
-
-```text
-/poteto-mode land the stack.
-```
-
-The [Shipping playbook](../../skills/poteto-mode/playbooks/shipping.md) verifies each PR independently before it arms anything. One fresh agent per PR proves the behavior live, and the agent that judges a change is never the one that wrote it. Then Shipping lands only the contiguous verified run from the bottom, one PR at a time through GitHub by default or Origin when its CLI is available, and reports the first PR that breaks the chain. A verified PR sitting above an unverified one waits, because merging it would pull the gap in underneath.
+[Shipping](../../skills/poteto-mode/playbooks/shipping.md) requires explicit merge authority and, for each exact head and landing base, a passing independent verdict from a verifier who did not author the change. Local verification suffices; no forge comment is required. Missing or inconclusive evidence blocks that PR and its dependents. If a revision changes, obtain a new verdict. Land only the contiguous passing prefix from the bottom and confirm each merge actually landed, not merely queued.
 
 Next: [Run work while you sleep](./07-overnight.md).

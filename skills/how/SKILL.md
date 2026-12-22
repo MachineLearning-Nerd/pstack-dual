@@ -9,8 +9,8 @@ disable-model-invocation: true
 
 Read [pstack-harness](../pstack-harness/SKILL.md) before using this workflow.
 Its native-tool, role-config, scope, and permission contract takes precedence over
-backend-specific examples below. Every delegate inherits the current chat's model;
-never pass a model override, including when an imported example requests one.
+backend-specific examples below. Request inheritance by omitting native model overrides. Separate review contexts
+do not establish backend identity; follow the harness for evidence and reporting.
 Read only the references needed for this task.
 
 # How
@@ -23,7 +23,7 @@ redirect.
 
 Answer a narrow question about one function or file directly, citing the source.
 Otherwise spawn one fresh read-only agent that explores and explains in one pass.
-It inherits the current chat's model; resolve `judgment and prose` for its effort
+Omit the model override; resolve `judgment and prose` for its effort
 under [the effort contract](../pstack-harness/SKILL.md#task-difficulty-and-effort).
 Give it the user's question and this brief:
 

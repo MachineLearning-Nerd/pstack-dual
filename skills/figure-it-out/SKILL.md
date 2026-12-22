@@ -9,8 +9,8 @@ disable-model-invocation: true
 
 Read [pstack-harness](../pstack-harness/SKILL.md) before using this workflow.
 Its native-tool, role-config, scope, and permission contract takes precedence over
-backend-specific examples below. Every delegate inherits the current chat's model;
-never pass a model override, including when an imported example requests one.
+backend-specific examples below. Request inheritance by omitting native model overrides. Separate review contexts
+do not establish backend identity; follow the harness for evidence and reporting.
 Read only the references needed for this task.
 
 # Figure it out
@@ -37,7 +37,7 @@ Decompose into atomic, independently-landable units. Sequence riskiest-unknown-f
 
 - Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
 - For one-way-door design decisions, run the **architect** skill (it runs **arena**). Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (the **laziness-protocol** principle skill).
-- Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the **separate-before-serializing-shared-state** principle skill). Don't over-fan. Pick each subagent's reasoning level and fast or standard speed for the job, per the Subagents section of the **poteto-mode** skill.
+- Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the **separate-before-serializing-shared-state** principle skill). Don't over-fan. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
 - Write the designed phase list down. That list is what the human reviews.
 
 Then execute the design. Add its steps to the todolist as concrete items between the Phase C and Phase D entries. Run each under the Phase C loop discipline, and weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.

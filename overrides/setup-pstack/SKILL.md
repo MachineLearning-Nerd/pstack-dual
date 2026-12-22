@@ -1,6 +1,6 @@
 ---
 name: setup-pstack
-description: Check pstack installation and configure role effort and panel size for Codex and Claude Code. Models always inherit the current chat. Use for setup-pstack or pstack configuration requests.
+description: Check pstack installation and configure role effort and panel size for Codex and Claude Code. Requests model inheritance from the chat. Use for setup-pstack or pstack configuration requests.
 ---
 
 # Setup pstack
@@ -11,9 +11,9 @@ payloads, native agent files, config, and CLI versions. File readiness and live
 agent loading are distinct: inspect the session's agent catalog before claiming
 activation. Start a fresh session when agent definitions were newly installed.
 
-Every role inherits the current chat's model. The user selects the model in the
+Every role requests session-model inheritance. The user selects the model in the
 chat; setup does not assign separate models to workers or reviewers. Two-arm
-panels still run two independent agents, labeled independent same-model review.
+panels request two independent agents. Label completed reviews independent; identity and applied effort need host evidence.
 Do not change host settings, credentials, global configuration, or permissions.
 
 When the user wants effort or panel-size settings, create `.pstack-dual/models.json` in the
@@ -26,12 +26,10 @@ Use `inherit-parent` for all model fields. Existing valid configuration files
 remain compatible: explicit legacy model choices are ignored and reported through
 `ignored_model` in role resolution. Do not rewrite user configuration merely to
 remove those choices. Effort and panel size remain configurable independently.
-Roles `how explorer`, `how explainer`, `why investigators`, and `why synthesizer`
-are retired: how and why no longer delegate them. A config that names them stays
+Roles `how explorer`, `how explainer`, `why investigators`, `why synthesizer`, `reflect tooling`, `reflect judgment`, `reflect divergent`, and `reflect synthesizer` are retired. Reflect now makes one bounded pass; the workflows no longer delegate these roles. A config that names them stays
 valid, and `validate-config` lists them under `retired_roles`. Tell the user they
 have no effect and offer to remove them; remove them only when the user agrees.
-Upstream's new default models and `# defaults: 2` marker belong to Cursor's model
-rule and do not apply here.
+Do not migrate or apply a vendor model list, budget marker or effort cap from another host. Preserve explicit local effort and panel choices.
 
 Validate with `pstack.py validate-config --file <path>` and resolve representative
 code, judgment, and panel roles with `pstack.py resolve`; every arm must have

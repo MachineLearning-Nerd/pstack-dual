@@ -43,7 +43,8 @@ before writing; reruns update only unmodified installer-managed files.
 Start a fresh CLI session in the project and inspect its live agent catalog.
 File installation alone does not establish activation. Codex project agents may
 require project trust; follow your host's normal trust flow. The doctor reports
-filesystem readiness separately from live activation.
+filesystem readiness against the target’s install ledger, including bundled POSIX
+launchers. It does not check for newer releases or prove live activation.
 
 ## Use
 
@@ -62,10 +63,12 @@ You can also explicitly use `how`, `architect`, or `interrogate` for focused wor
 Re-invoke the mode for a new task or after a session handoff. Upstream's custom
 mode frontmatter is a Cursor feature; it does not imply persistent host behavior.
 
-Every delegate uses the current chat's model. Model selection stays under your
-control in the chat; legacy role model settings are ignored and reported by the
-resolver. Efforts inherit unless configured. Panels keep two independent
-arms, labeled independent same-model review. Native agent roles
+pstack requests the current chat's model and never chooses another for a delegate.
+Claude definitions explicitly inherit; both adapters omit invocation overrides.
+A forced host policy can override the request. Do not claim effective model
+identity without a host receipt. Model selection stays under your control; legacy role model settings are ignored and reported by the
+resolver. Efforts request inheritance unless configured. Default panels request two separate
+review contexts; a missing completion is not an independent verdict. Native agent roles
 include poteto-agent, pstack-reviewer, and comment-sicko. Claude also gets effort
 agents for written per-delegate efforts. Claude and Codex do not automatically
 call each other.
@@ -103,11 +106,12 @@ wrappers contain machine-local absolute paths. Regenerate wrappers on each machi
 
 The immutable upstream snapshot and commit are recorded in `upstream.lock.json`.
 Edit `overrides/` or `tools/build.py`, then regenerate the adapted bundle.
-The current source is pstack 0.15.42. All 58 original skills are included, with
+The current source is pstack 0.15.51. All 60 original skills are included, with
 portable overrides for the hosts. See [the complete comparison](docs/PARITY.md)
 for workflow differences and decisions. Use `$ketchup` in Codex or `/ketchup`
 in Claude to catch up on the current chat and pending decisions. Catch-ups now
 use concise text and existing screenshots or diagrams when they explain a change.
+Use `$reframe` for the established name and alternatives for an engineering problem. Explicitly invoke `$no-prose` to audit instructions; it does not automatically delete them or start paid evaluations.
 Use `$in-your-own-words` to check the agent's understanding of your goal, or
 `$sharpen` to return an improved prompt without executing its task. Use
 `$create-formal-verification-skill` for a reusable check of a race or invariant,
@@ -116,7 +120,7 @@ Use `$statechart` to check a TLA+ model and chart the shortest path to each brok
 rule. Its launcher needs Node 22.18+, Bun, or Deno; TLC and Java need separate
 runtime setup. Use `$ketchup-video` for a subtitled video recap when local video tools and
 host presentation are available. Importing skills does not install those tools.
-See [each reviewed release](docs/RELEASES.md) for the 0.15.26 through 0.15.42
+See [each reviewed release](docs/RELEASES.md) for the 0.15.26 through 0.15.51
 changes, adopted behavior and intentional host differences. Updates require
 fresh source-hash reviews for exceptional files in `upstream-reviews.json`.
 See [porting decisions](docs/PORTING.md), [verification](docs/VERIFICATION.md),
@@ -129,7 +133,9 @@ python3 tools/evaluate.py --hosts codex claude-code
 It runs real CLI sessions in disposable local repositories and can consume your
 subscription quota or API budget. It checks investigation and review stay
 read-only and grades bug/feature outputs with independent behavioral assertions.
-Logs are local under `evals/runs/` and are not committed.
+Logs are local under `evals/runs/` and are not committed. Native delegation is
+graded from run-local events only, never from private host session stores. If
+the CLI omits spawn arguments, the native-delegation check cannot pass.
 
 Advanced orchestration and overnight workflows are preserved as an experimental
 library, not part of the verified first-release support claim. The historical

@@ -28,6 +28,12 @@ before acting. Use [sharpen](../sharpen/SKILL.md) to rewrite a prompt with exper
 methods, primary material and an outside correctness check. It returns only the
 rewritten prompt and does not execute the task or decide the user's preferences.
 
+Use [reframe](../reframe/SKILL.md) to name the problem in expert terms,
+compare adjacent fields, and rewrite the description without doing the work.
+Use [no-prose](../no-prose/SKILL.md) to audit existing agent guidance and
+propose tests or blinded ablations. The audit does not change instructions or
+start live trials. Both are explicitly invoked, not implicit cleanups.
+
 Use [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md)
 for a race, invariant or other property tests rarely reach. It creates a local
 check with explicit bounds, code links and a demonstrated failing variant. Use
@@ -37,7 +43,9 @@ does not prove current code correct. Formal verification tools are not bundled.
 Use [statechart](../statechart/SKILL.md) to check a TLA+ model and show what the
 user sees as a Mermaid chart, with the shortest path to each state that breaks a
 rule. Its TypeScript launcher is bundled and needs Node 22.18+, Bun 1.1.5+, or
-Deno 2.0+. TLC and Java are separate runtime tools.
+Deno 2.0+. TLC and Java are separate runtime tools. Statechart also has a
+Lean 4 proof-report path; report toolchain availability separately and never
+install a toolchain as a side effect of this help request.
 
 Use [weed](../weed/SKILL.md) to find patterns agents copy, such as duplicates,
 escape hatches, and quick-fix patches. It migrates callers to one way, deletes
@@ -48,15 +56,15 @@ Core supported workflows are investigation (how), bug fix, feature, and read-onl
 code review (pstack-review/interrogate). Interrogate keeps only findings an
 adversary proved with a run and the lead reproduced. Why answers from the commits
 and PR discussion behind the code and says what the record does not answer.
-Principles and local verification skills are preserved from upstream. Advanced orchestration, transcript mining, bot UI,
+Principles and local verification skills are preserved from upstream. Advanced orchestration, user-selected handoff analysis, bot UI,
 and overnight workflows are retained as an experimental library; inspect the
 host contract and prerequisites before using them. No automation is installed.
 
 The portable package bundles deslop, control-cli, control-ui, and create-skill.
-Every delegate inherits the current chat's model, including two-arm panels.
+Workers request the session model, including in two-arm panels.
 Setup configures efforts and panel size; legacy model choices are reported as
 ignored. Native agents or processes using the verified parent model must perform
-independent review. Panels are labeled independent same-model review.
+independent review. Report completed independent reviews and distinguish requested inheritance from verified identity.
 
 Answer from the relevant skill's actual instructions. Give a short task-specific
 prompt and cite the installed file. Do not claim installation, native agent

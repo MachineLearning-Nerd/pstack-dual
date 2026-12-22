@@ -21,8 +21,7 @@ the commits, and the PR description. Ask the user when the intent is unclear.
 
 Run Phase A steps 3 and 4 and Phase B of the [arena](../arena/SKILL.md) skill,
 with these changes. Resolve `interrogate reviewers` in place of `arena runners`;
-spawn one independent adversary per resolved arm. Every adversary inherits the
-current chat's model; omit model overrides. Assess each brief under
+spawn one independent adversary per resolved arm. Omit model overrides to request session-model inheritance. Assess each brief under
 [the effort contract](../pstack-harness/SKILL.md#task-difficulty-and-effort).
 Give each adversary its own git worktree and copy the scope's uncommitted changes
 into it. If isolation is unavailable, run the adversaries one at a time and
@@ -52,8 +51,7 @@ keeps every verified finding, not one adversary's list.
 ## Output
 
 - **Intent**: the restatement.
-- **Adversaries**: each arm's identity and effort, labeled independent same-model
-  review. This panel does not test agreement across models.
+- **Adversaries**: list completed arms, requested effort and independent contexts. Mark inheritance requested; report effective identity or effort only with host evidence. Disclose overrides and unknowns.
 - **Findings**: for each verified finding, the command, its output, how it breaks
   the intent, and the adversaries that found it. Say "no verified findings" when
   none survive.

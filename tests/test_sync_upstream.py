@@ -102,6 +102,24 @@ class SyncUpstreamTests(unittest.TestCase):
         self.assertEqual(json.loads((self.root / "upstream.lock.json").read_text())["commit"], self.commit)
         self.assertTrue(SYNC.check_upstream.audit(self.root)["valid"])
 
+    def test_new_worker_source_needs_review_but_cannot_override_portable_authority(self) -> None:
+        relative = "pstack/skills/poteto-mode/worker.md"
+        source = self.source / relative
+        source.write_text(source.read_text() + "\nUpstream-only instruction fixture.\n")
+        before = self.state()
+        result, output = self.invoke("--dry-run")
+        self.assertEqual(result, 1, output)
+        self.assertIn("review hash differs from current source", output)
+        self.assertEqual(self.state(), before)
+        self.review_candidate(relative)
+        result, output = self.invoke("--reviews", str(self.candidate))
+        self.assertEqual(result, 0, output)
+        self.assertEqual((self.root / "upstream" / relative).read_bytes(), source.read_bytes())
+        worker = self.root / "skills/poteto-mode/worker.md"
+        self.assertEqual(worker.read_bytes(), (self.root / "overrides/poteto-mode/worker.md").read_bytes())
+        self.assertNotIn("Upstream-only instruction fixture", worker.read_text())
+        self.assertIn("explicit authorization", worker.read_text())
+
     def test_partial_build_failure_restores_exact_previous_artifacts(self) -> None:
         before = self.state()
 
@@ -136,11 +154,12 @@ class SyncUpstreamTests(unittest.TestCase):
         self.assertEqual(result, 1, output)
         self.assertEqual(self.state(), before)
 
-    def test_changed_mode_anchor_fails_even_with_fresh_source_review(self) -> None:
-        relative = "pstack/skills/poteto-mode/SKILL.md"
+    def test_changed_arena_anchor_fails_even_if_source_is_unexceptional(self) -> None:
+        relative = "pstack/skills/arena/SKILL.md"
         source = self.source / relative
-        source.write_text(source.read_text().replace("**Defaults for every `Task` call.**", "**Renamed defaults.**"))
-        self.review_candidate(relative)
+        marker = "3. Pick the runners from "
+        self.assertIn(marker, source.read_text())
+        source.write_text(source.read_text().replace(marker, "3. Choose the agents from "))
         before = self.state()
         result, output = self.invoke("--reviews", str(self.candidate))
         self.assertEqual(result, 1, output)

@@ -1,11 +1,11 @@
 # Reviewed upstream releases
 
-The current pin is pstack **0.15.42**, official commit
-`bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`, observed on 2026-11-15.
-The original snapshot has 560 pstack files and 58 skills. Most of the growth is
+The current pin is pstack **0.15.51**, official commit
+`aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`, checked on 2026-12-22.
+The original snapshot has 643 pstack files and 60 skills. Most of the growth is
 the statechart compiler's test corpus. With the seven portable support skills, the
-generated bundle has 65 skills. The selected team-kit inputs add four files,
-making 564 locked files. File accounting is reproducible with
+generated bundle has 67 skills. The selected team-kit inputs add four files,
+making 647 locked files. File accounting is reproducible with
 `python3 tools/check_upstream.py --json`.
 
 ## 0.15.26
@@ -165,7 +165,7 @@ Reviewed through `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`.
   Recall starts its own investigators.
 - How is one file with one read-only subagent and a short brief. Poteto-mode and
   its playbooks no longer route to how; they trace the code directly.
-- Default models moved to Fable 5.2, Opus 5.5, and Gemini 4 Carbon. Setup drops
+- Upstream changed the models assigned to its default roles. Setup drops
   the how and why roles and writes a `# defaults: 2` marker.
 
 ## Reconciliation for 0.15.42
@@ -185,14 +185,37 @@ Reviewed through `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`.
 - **Orchestrate.** pstack-harness maps the Cursor Project tracker, store, event
   subscriptions, and cloud workers to an approved `notes.md`, local worktree
   workers, and explicit `gh` or `watch-pr` status checks. No polling loop starts.
-- **Validation.** Gemini and Fable slugs are rewritten to inheritance, and the
+- **Validation.** Upstream model slugs are rewritten to inheritance, and the
   bundle check rejects any that remain. It also rejects plain-text
   `references/*.md` mentions whose file is missing. That gap had let the old how
   and interrogate overrides point at deleted references.
 
-Excluded: the new default models, the `# defaults: 2` marker and Grok-default
+Excluded: the new default models, the `# defaults: 2` marker and legacy defaults
 migration, the cross-vendor judge requirement, and cloud workers. Every delegate
 still inherits the chat model.
+
+## 0.15.43 through 0.15.51
+
+Starting at 0.15.42, these are the nine pstack changes in the official
+[cursor/plugins history](https://github.com/cursor/plugins/compare/bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7...aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb).
+Only the pstack subtree and the lock's existing team-kit inputs are imported.
+
+| Version | Upstream change | Portable decision |
+| --- | --- | --- |
+| 0.15.43 | [Shorter skills and shared worker briefing](https://github.com/cursor/plugins/pull/1249) | Retain the condensed playbooks and principles. The worker brief is bundled and discoverable through native agents; it cannot grant new actions. |
+| 0.15.44 | [Upstream panel seat](https://github.com/cursor/plugins/pull/1283) | Preserve the original in the snapshot, not as an active model choice. |
+| 0.15.45 | [Upstream panel effort](https://github.com/cursor/plugins/pull/1284) | Keep the chat model and existing configured effort; no cross-provider routing or implicit spend. |
+| 0.15.46 | [Windows and CRLF support](https://github.com/cursor/plugins/pull/1292) | Bring in the native statechart launcher and TLC output handling. |
+| 0.15.47 | [Reframe](https://github.com/cursor/plugins/pull/1324) | Add the read-only vocabulary and alternatives workflow. |
+| 0.15.48 | [Reframe ambiguous problem statements](https://github.com/cursor/plugins/pull/1326) | Distinguish possible problems and recommend a discriminating question or observation. |
+| 0.15.49 | [Lean 4 proof graphs](https://github.com/cursor/plugins/pull/1366) | Package the extractor, graph passes, renderers and fixtures. Do not install or run a toolchain as an installation side effect. |
+| 0.15.50 | [Statechart documentation](https://github.com/cursor/plugins/pull/1389) | Carry the concise usage and explain optional runtime requirements. |
+| 0.15.51 | [No-prose, eval controls and reframe recipe](https://github.com/cursor/plugins/pull/1422) | Add an explicit instruction-audit workflow and eval comparisons. No destructive cleanup or live model spending by default. |
+
+Benny remains dormant. Upstream model slugs, automatic permissions, and changes
+to host configuration are not ported. The fork's existing weed workflow and
+project-scoped installation remain intact. Package and fixture checks do not
+constitute trials of model behavior.
 
 ## Additional reconciliation in pstack-dual
 
@@ -208,7 +231,7 @@ Critical mode transformations also require exactly one source match.
 
 ## Deliberate host differences
 
-- Every delegate inherits the selected chat model. Effort and panel sizes remain
+- Every delegate requests inheritance of the selected chat model. Host evidence is required to confirm the effective identity. Effort and panel sizes remain
   configurable. The upstream Claude model rules do not replace this policy.
 - Shared `.agents/skills` and `.claude/skills` remain our installation paths.
   The upstream marketplace and generated plugin are not activated alongside them.

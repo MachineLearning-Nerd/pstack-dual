@@ -1,11 +1,11 @@
-# How pstack-dual differs from pstack 0.15.42
+# How pstack-dual differs from pstack 0.15.51
 
 The original source is pinned to official cursor/plugins commit
-`bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`, pstack 0.15.42.
+`aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`, pstack 0.15.51.
 The complete pstack source is preserved in `upstream/pstack/`.
 `upstream.lock.json` records every imported file's hash.
 
-All 58 original top-level skills and all their supporting files are present in
+All 60 original top-level skills and all their supporting files are present in
 the generated package. The seven additions are control-cli, control-ui, deslop,
 create-skill, pstack-harness, pstack-review, and weed. The first three come from
 the same official Cursor commit. The next three provide portable authoring,
@@ -17,17 +17,19 @@ instructions and packaging. It does not prove every workflow runs on both hosts.
 
 ## The release changes are included
 
-The current snapshot preserves all 560 pstack source files. The generated bundle
-contains 65 skills. The required cursor-team-kit skills are unchanged from 0.15.25.
-The [release-by-release review](RELEASES.md) accounts for 0.15.26 through 0.15.42,
+The current snapshot preserves all 643 pstack source files. The generated bundle
+contains 67 skills. The required cursor-team-kit skills are unchanged from 0.15.25.
+The [release-by-release review](RELEASES.md) accounts for 0.15.26 through 0.15.51,
 including both formal-verification skills, complete ketchup decision lists,
 sharpen's prompt-only contract, corrected principles and TypeScript guidance.
 The new upstream Claude adapter is packaged as historical reference; the portable
 host contract remains authoritative.
 
+The 0.15.43–0.15.51 releases add the shared worker briefing, reframe, no-prose, a Lean 4 statechart input, and explicit eval controls. The portable worker requests chat-model inheritance, follows the actual scope and approvals, and preserves requested draft status. See the [release decisions](RELEASES.md#01543-through-01551).
+
 The 0.15.33 through 0.15.42 update replaces statechart with a TypeScript
 compiler, cuts how and why to one file each, makes interrogate keep only
-run-proven findings, and makes Orchestrate agentic. All statechart sources, tests,
+run-proven findings, and at the time made Orchestrate agentic (the newer upstream release removes that playbook). All statechart sources, tests,
 and corpus fixtures are included. The launcher needs Node 22.18+, Bun, or Deno;
 model checking needs TLC and Java, which are not bundled. The earlier 0.15.30
 through 0.15.32 update added statechart and ketchup-video. Video rendering and host embedding depend on local capabilities.
@@ -72,9 +74,9 @@ Narrow questions and mechanical edits retain the documented shortcuts.
 
 | Original pstack | pstack-dual | Decision |
 | --- | --- | --- |
-| Chooses Opus and Grok for different roles by default. | Every delegate inherits the current chat's model. Legacy explicit model choices are ignored and reported. Effort and panel size remain configurable. | The user controls model selection in the chat. Panels provide independent same-model review, not model diversity. |
+| Chooses different vendor models by role. | Every delegate requests chat-model inheritance. Legacy explicit model choices are ignored and reported. Effort and panel size remain configurable. | The user controls model selection in the chat. Panels provide separate review contexts; matching model identities require host evidence. |
 | How spawns one read-only subagent that explores and explains in one pass. | Narrow one-function or one-file questions can be answered directly. Other questions get one fresh read-only explainer with the upstream brief. | Follow upstream's single-explainer design. Keep the small-question shortcut. |
-| Arena's cross-judge comes from another model vendor and is skipped when none can run. | The judge is a fresh read-only agent on the current chat's model that wrote no candidate. | Keep independent judging under the current-chat model policy; never call it model diversity. |
+| Arena's cross-judge comes from another model vendor and is skipped when none can run. | The judge is a fresh read-only agent that wrote no candidate and requests model inheritance. | Keep independent judging under the current-chat model policy; never call it model diversity. |
 | Features always run architect. Several valid implementation shapes require arena. | Substantial features compare at least two designs. Substantial implementations with multiple valid shapes use arena and independent cross-judging. Mechanical one-file edits may skip with a reason. | Restore the original comparison gates for substantial features. Keep the mechanical-edit shortcut. |
 | Bug hunting explicitly narrows hypotheses and proves the mechanism at runtime before the design step. Architect runs whenever the fix crosses a function boundary. | Explicit hypothesis elimination, runtime cause proof, and architect for fixes crossing function boundaries are restored. Unavailable runtime evidence is reported as unconfirmed. | Follow the original debugging gates with host-compatible delegation. |
 | Saves small ordered commits and ends core tasks by opening a PR. Cheap bug tests precede the fix in commit history. | Completes ordinary changes locally. It checks that a regression test fails before the fix when that test earns its place, without requiring separate commits. | Keep commits and PRs within the requested scope. Use ordered failing-test and fix commits when committing is requested. |
@@ -90,7 +92,7 @@ mode now states that precedence so its general triggers do not contradict them.
 
 Cursor Task calls become native host delegation. Workers use local worktrees
 instead of assuming Cursor cloud workers. Native agent definitions replace
-Cursor's plugin registration. Effort is configurable; models always inherit.
+Cursor's plugin registration. Effort is configurable; models always request inheritance.
 
 Cursor's persistent custom mode is not available through this package. Invoke
 poteto-mode for a new task and reread it after a handoff or compaction. A loop
@@ -103,7 +105,7 @@ Setup does not write global configuration unless requested. A separate-process
 fallback is allowed only with the verified, unchanged parent model; a guessed
 CLI default cannot establish inheritance.
 
-Host transcripts are limited to the active project. Built-in create-skill and
+Only the current visible conversation, user-selected handoffs and authorized project evidence may be used. Private host session stores are never enumerated or read, even for the current project. Built-in create-skill and
 the cursor-team-kit prerequisites are bundled instead of assumed installed.
 
 Read-only review has an explicit route. Comment Sicko reports findings through
@@ -116,13 +118,13 @@ It must not take over the whole playbook. Claude effort wrappers carry
 written effort settings where the host supports them. None of those files
 alone proves that a live host loaded the agent. Task difficulty is assessed
 without changing model families, selecting fast model variants, or overriding
-configured effort. Unset effort inherits the chat. Unsupported effort or speed
+configured effort. Unset effort requests inheritance. Unsupported effort or speed
 controls are reported rather than invented.
 
 Ketchup's optional `/visualize` reference is not a bundled tool. Use an available
 visualization capability or Mermaid. The bundled worktree audit still reads
 Cursor transcripts. Missing Cursor activity cannot establish that a Codex or
-Claude worktree is inactive; cleanup needs host-session evidence and git state.
+Claude worktree is inactive; cleanup needs user-selected evidence of ownership and git state.
 
 ## Source material that remains inactive
 
@@ -137,11 +139,11 @@ gitignore, agent source, and license remain in the complete source snapshot.
 The installed README and native wrappers explain this derivative's behavior.
 They replace Cursor's registration files rather than install Cursor settings.
 
-Overnight orchestration, transcript mining, bot UI, and other advanced workflows
+Overnight orchestration, user-selected handoff analysis, bot UI, and other advanced workflows
 remain present as an experimental library. The supported verification target
 is investigation, bug fix, feature, and read-only review. Existing live receipts
 were recorded before this source update. No new live evaluation is claimed for
-0.15.17, 0.15.25, 0.15.29, 0.15.32, 0.15.42, or the current-chat-only model policy. Package checks and synthetic
+0.15.17, 0.15.25, 0.15.29, 0.15.32, 0.15.42, 0.15.51, or the current-chat-only model policy. Package checks and synthetic
 native-event tests do not establish live agent behavior under these instructions.
 
 ## Checks to repeat

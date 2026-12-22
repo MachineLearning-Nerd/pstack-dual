@@ -1,0 +1,12 @@
+# Authored sources and templates have a reproducible checkout on every host.
+* text=auto eol=lf
+
+# These trees hold pinned source bytes or generated artifacts. Preserve them
+# verbatim, including binaries and CRLF if the upstream author supplied it.
+/upstream/** -text !eol
+/skills/** -text !eol
+/assets/** -text !eol
+/automations/** -text !eol
+/adapters/** -text !eol
+/docs/guide/** -text !eol
+/docs/harness/** -text !eol

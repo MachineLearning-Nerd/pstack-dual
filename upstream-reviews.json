@@ -1,262 +1,4 @@
 {
-  "version": 1,
-  "reviews": {
-    "cursor-team-kit/LICENSE": {
-      "sha256": "702f5f331b56aff0e33d8c7826df5202559f894145eb70355c6477b55b5bb8a0",
-      "disposition": "source-only",
-      "reason": "Preserve original MIT attribution in the snapshot and generated skill licenses; the portable package retains its own root license and notices.",
-      "evidence": [
-        "LICENSE",
-        "THIRD_PARTY_NOTICES.md"
-      ]
-    },
-    "pstack/.cursor-plugin/plugin.json": {
-      "sha256": "4b0f620c54b2ef28f89808d3e37ba74949bc24f9d5e05081f4a76ec4e3a942f6",
-      "disposition": "source-only",
-      "reason": "Reviewed 0.15.33 through 0.15.42 version bumps. Preserve the official manifest as locked source; standalone skill and native-agent delivery remains authoritative.",
-      "evidence": [
-        "tools/pstack.py",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/.gitignore": {
-      "sha256": "8ffe9de56bd30c1a95cd945262d6e3ac355ada4111551dde41f67851b9f1fc55",
-      "disposition": "source-only",
-      "reason": "Keep original repository exclusions in source; this derivative maintains its own scoped packaging and audit exclusions.",
-      "evidence": [
-        ".gitignore",
-        "docs/PARITY.md"
-      ]
-    },
-    "pstack/LICENSE": {
-      "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
-      "disposition": "source-only",
-      "reason": "Preserve original MIT attribution in the snapshot and generated skill licenses; the portable package retains its own root license and notices.",
-      "evidence": [
-        "LICENSE",
-        "THIRD_PARTY_NOTICES.md"
-      ]
-    },
-    "pstack/README.md": {
-      "sha256": "3a5ba29cdd573ce9a263436c61841cfc571f5286508d3f71dd62efe6bfbf3a5d",
-      "disposition": "source-only",
-      "reason": "Reviewed 0.15.42 routes: one-file how and why, run-proven interrogate, statechart compiler, subtitled ketchup-video, sharpen prototypes, Autopilot-stack as Autopilot-full without merge, and Fable/Opus/Gemini default models. Adopt workflow descriptions locally; model defaults and Cursor rule migration do not apply because every delegate inherits the chat model.",
-      "evidence": [
-        "README.md",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/agents/poteto-agent.md": {
-      "sha256": "979f18abd000d185a0b4c41a2a4111c0910596a7f5c81cbb571885bc721b2bf7",
-      "disposition": "synthesized",
-      "reason": "Native absolute-path wrappers preserve full Principles reading and parent-owned playbooks; omit model overrides and Cursor plugin discovery.",
-      "evidence": [
-        "tools/pstack.py",
-        "docs/PARITY.md",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/automations/benny/FOR_AGENTS.md": {
-      "sha256": "17d370bf1d97e12924a5b291fa183f2270c310836c3355617fcc97d65b0b2bd1",
-      "disposition": "dormant-reference",
-      "reason": "Reviewed removal of how from Benny's required shared skills. Automations remain dormant reference material; nothing is installed or scheduled.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/automations/benny/README.md": {
-      "sha256": "ca3c42cbb7f0bf7068f7407eb355815e6c234d5c2786942f3cbe751a3690024b",
-      "disposition": "dormant-reference",
-      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py"
-      ]
-    },
-    "pstack/automations/benny/skills/reproduce-and-fix-issues/SKILL.md": {
-      "sha256": "809659da0bbd0303d2a42dbe380dd117ae06b6fa3e19e4a31832a2756ae841fe",
-      "disposition": "dormant-reference",
-      "reason": "Reviewed the change to trace the action directly instead of through how. Dormant reference; no automation is installed.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/automations/benny/skills/reproduce-and-fix-issues/references/control-adapter.md": {
-      "sha256": "58b0615d2fca895f9a20df83266e280042b0d585b5f2fd324e2094a682fd846b",
-      "disposition": "dormant-reference",
-      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py"
-      ]
-    },
-    "pstack/automations/benny/skills/reproduce-and-fix-issues/references/feature-map.example.md": {
-      "sha256": "1e5c7c8522daec3e43fcc2e73ceb97289ded65b552949ce65a11cc8eb3d2b6ee",
-      "disposition": "dormant-reference",
-      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py"
-      ]
-    },
-    "pstack/automations/benny/skills/reproduce-and-fix-issues/references/verify-existing-fix.md": {
-      "sha256": "c90eae00abcdec71a58fa8d60f2c495b082a526ad50b8e8e494837609129bf29",
-      "disposition": "dormant-reference",
-      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py"
-      ]
-    },
-    "pstack/automations/benny/skills/setup-benny/SKILL.md": {
-      "sha256": "1b1298536804eef289718f497a42f48aec135c8f4175b03e5ecfa11075758c59",
-      "disposition": "dormant-reference",
-      "reason": "Reviewed removal of how from the project-scope dependency check. Dormant reference; no automation is installed.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/automations/benny/skills/triage-issue-reports/SKILL.md": {
-      "sha256": "e88bb1ccc619f93d4b787bd9156fba5159f061c653fca00b6f08c65b6c77701a",
-      "disposition": "dormant-reference",
-      "reason": "Reviewed the change to trace the path directly instead of through how. Dormant reference; no automation is installed.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/automations/benny/skills/triage-issue-reports/references/routing.example.md": {
-      "sha256": "e5e53013692568cf69da8e8b302fff929fe2fbc9aec1a4651fd7997e2c7a4025",
-      "disposition": "dormant-reference",
-      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py"
-      ]
-    },
-    "pstack/automations/benny/templates/configuration.example.yaml": {
-      "sha256": "13e24b4ce9b9a0913916e85fe3b080b88d45f8e55dccfe8ae38e0751a997b6f5",
-      "disposition": "dormant-reference",
-      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py"
-      ]
-    },
-    "pstack/automations/benny/templates/reproduce-automation-prompt.md": {
-      "sha256": "71ec574f1844e379394ae4ef14c48d7df10afbaa319d395c788d7f856f0e6899",
-      "disposition": "dormant-reference",
-      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py"
-      ]
-    },
-    "pstack/automations/benny/templates/triage-automation-prompt.md": {
-      "sha256": "e0bba594547834f013ec805915610eb597e7929efe3ffbe85ae00339ee16d474",
-      "disposition": "dormant-reference",
-      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
-      "evidence": [
-        "docs/PARITY.md",
-        "tools/build.py"
-      ]
-    },
-    "pstack/docs/harness/claude-code.md": {
-      "sha256": "56d732c4b2375e355b5316a8467f080b73f2a4e36124db96155f4c1c66edee11",
-      "disposition": "dormant-reference",
-      "reason": "Reviewed the new Fable, Opus high-fast, and Gemini slug mapping for the Cursor plugin's Claude Code adapter. Dormant reference; this derivative's pstack-harness omits every model override.",
-      "evidence": [
-        "overrides/pstack-harness/SKILL.md",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/plugin.json": {
-      "sha256": "007b81ad0923dee703af12393223d2af358740006ef086c499b2017b1acff8e3",
-      "disposition": "source-only",
-      "reason": "Reviewed 0.15.33 through 0.15.42 version bumps. Preserve the official manifest as locked source; standalone skill and native-agent delivery remains authoritative.",
-      "evidence": [
-        "tools/pstack.py",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/skills/how/SKILL.md": {
-      "sha256": "23d5cc79a449b9838242e7af5563aa8a4f0417bab136bbcc054b4bebc7284680",
-      "disposition": "overridden",
-      "reason": "Reviewed 0.15.41 cut of how to one subagent with a short brief and no explorers, explainer template, or model routing. Override adopts the single read-only explainer and brief, keeps the direct answer for narrow questions, effort contract, current-chat model, and read-only investigation scope.",
-      "evidence": [
-        "overrides/how/SKILL.md",
-        "docs/PARITY.md",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/skills/interrogate/SKILL.md": {
-      "sha256": "3f3c2e9b8cf6b180dba9f32a4aff85e5691b09805232468e37a0ba45437a9984",
-      "disposition": "overridden",
-      "reason": "Reviewed 0.15.35 rewrite: adversaries run arena Phase A steps 3-4 and B, prove each finding with a run, and the lead keeps only findings a rerun confirms; rubric and lead-judgment references were deleted. Override adopts the run-proven flow and output, uses worktrees per adversary, resolves interrogate reviewers for effort and arm count, and labels the panel independent same-model review.",
-      "evidence": [
-        "overrides/interrogate/SKILL.md",
-        "docs/PARITY.md",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/skills/poteto-help/SKILL.md": {
-      "sha256": "5b14be54fc543b8f282953febc641f19f03919e7f77858347baa6957522f0c51",
-      "disposition": "overridden",
-      "reason": "Reviewed the why removal from the Cursor-subagent list, subtitled ketchup-video, new statechart description, and Autopilot-stack phrasing. Override updates ketchup-video, statechart runtime, interrogate, and why descriptions for Claude Code and Codex.",
-      "evidence": [
-        "overrides/poteto-help/SKILL.md",
-        "docs/PARITY.md",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/skills/poteto-mode/SKILL.md": {
-      "sha256": "c1816b328fa174361dfb719f31ecc264991c8f020b0ba971ea79ca223c79c047",
-      "disposition": "synthesized",
-      "reason": "Reviewed the first-message goal restatement, background steers, Explain the Number before measuring, Autopilot-stack wording, removal of the how trigger, and Fable/Opus/Gemini defaults with slug fallback chains. The goal restatement and wording flow through; build.py replaces the delegation and model-matching paragraphs so every delegate inherits the current chat's model.",
-      "evidence": [
-        "tools/build.py",
-        "docs/PARITY.md",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/skills/poteto-mode/playbooks/bug-fix.md": {
-      "sha256": "e58b534e020e19629cd47c15e4210e594edfacea212af1e558a1d55bd311b5b3",
-      "disposition": "overridden",
-      "reason": "Reviewed the switch from how to a direct trace and the new default bug-fix model. Override traces the mechanism directly, keeps why for regression history, opens the report with the user's goal, and keeps current-chat model inheritance.",
-      "evidence": [
-        "overrides/poteto-mode/playbooks/bug-fix.md",
-        "docs/PARITY.md",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/skills/poteto-mode/playbooks/feature.md": {
-      "sha256": "f52d323f38a1ac2e8ab21b35e34bb10ab315436badfb74aa84bc466ee2ca522b",
-      "disposition": "overridden",
-      "reason": "Reviewed the switch from how to a direct trace of the affected subsystem and the new default feature model. Override traces directly, restates the user's goal in briefs and the report, and keeps the architect, arena, and current-chat model gates.",
-      "evidence": [
-        "overrides/poteto-mode/playbooks/feature.md",
-        "docs/PARITY.md",
-        "docs/RELEASES.md"
-      ]
-    },
-    "pstack/skills/setup-pstack/SKILL.md": {
-      "sha256": "4c53ea532bbfc429833c8cf5480a0fffcd10c3e32bc26256feff3d7ee7c9da85",
-      "disposition": "overridden",
-      "reason": "Reviewed removal of how and why roles, the defaults-2 marker and migration of old Grok defaults, budget-relative effort targets, and the cross-judge vendor rule. Override keeps native setup with inherited models, reports the four retired roles through validate-config, and excludes Cursor model defaults and marker.",
-      "evidence": [
-        "overrides/setup-pstack/SKILL.md",
-        "docs/PARITY.md",
-        "docs/RELEASES.md"
-      ]
-    }
-  },
   "additions": [
     "create-skill/SKILL.md",
     "poteto-mode/playbooks/code-review.md",
@@ -266,5 +8,564 @@
     "weed/SKILL.md",
     "weed/references/audit.md",
     "weed/references/stacks.md"
-  ]
+  ],
+  "reviews": {
+    "cursor-team-kit/LICENSE": {
+      "disposition": "source-only",
+      "evidence": [
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "reason": "Preserve original MIT attribution in the snapshot and generated skill licenses; the portable package retains its own root license and notices.",
+      "sha256": "702f5f331b56aff0e33d8c7826df5202559f894145eb70355c6477b55b5bb8a0"
+    },
+    "pstack/.cursor-plugin/plugin.json": {
+      "disposition": "source-only",
+      "evidence": [
+        "tools/pstack.py",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Version-only update to 0.15.51 in the official plugin manifest; retain as source, do not install a Cursor plugin or import its host settings.",
+      "sha256": "3e01703abde9e1449ce20e3cc89d206c75462eeed91e70518895c57c997356d4"
+    },
+    "pstack/.gitignore": {
+      "disposition": "source-only",
+      "evidence": [
+        ".gitignore",
+        "docs/PARITY.md"
+      ],
+      "reason": "Keep original repository exclusions in source; this derivative maintains its own scoped packaging and audit exclusions.",
+      "sha256": "8ffe9de56bd30c1a95cd945262d6e3ac355ada4111551dde41f67851b9f1fc55"
+    },
+    "pstack/LICENSE": {
+      "disposition": "source-only",
+      "evidence": [
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "reason": "Preserve original MIT attribution in the snapshot and generated skill licenses; the portable package retains its own root license and notices.",
+      "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e"
+    },
+    "pstack/README.md": {
+      "disposition": "source-only",
+      "evidence": [
+        "README.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Keep the official version history, worker changes, reframe, statechart and no-prose descriptions as source, not active routes; the derivative README documents the independently verified portable release.",
+      "sha256": "d748ce1975d7055beb10d8c50af9801cd7c5867c94b597b51cce6650ef7fe688"
+    },
+    "pstack/agents/poteto-agent.md": {
+      "disposition": "synthesized",
+      "evidence": [
+        "tools/pstack.py",
+        "docs/PARITY.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Generate scoped native workers for the two actual host directories, using the new absolute worker read; preserve model inheritance and read-only reviewer behavior.",
+      "sha256": "369065b46c217a5898cb1a400652c3399449252f4d5dbf8937eb8d4922d3cf6b"
+    },
+    "pstack/automations/benny/FOR_AGENTS.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Reviewed removal of how from Benny's required shared skills. Automations remain dormant reference material; nothing is installed or scheduled.",
+      "sha256": "17d370bf1d97e12924a5b291fa183f2270c310836c3355617fcc97d65b0b2bd1"
+    },
+    "pstack/automations/benny/README.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py"
+      ],
+      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
+      "sha256": "ca3c42cbb7f0bf7068f7407eb355815e6c234d5c2786942f3cbe751a3690024b"
+    },
+    "pstack/automations/benny/skills/reproduce-and-fix-issues/SKILL.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Reviewed the change to trace the action directly instead of through how. Dormant reference; no automation is installed.",
+      "sha256": "809659da0bbd0303d2a42dbe380dd117ae06b6fa3e19e4a31832a2756ae841fe"
+    },
+    "pstack/automations/benny/skills/reproduce-and-fix-issues/references/control-adapter.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py"
+      ],
+      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
+      "sha256": "58b0615d2fca895f9a20df83266e280042b0d585b5f2fd324e2094a682fd846b"
+    },
+    "pstack/automations/benny/skills/reproduce-and-fix-issues/references/feature-map.example.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py"
+      ],
+      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
+      "sha256": "1e5c7c8522daec3e43fcc2e73ceb97289ded65b552949ce65a11cc8eb3d2b6ee"
+    },
+    "pstack/automations/benny/skills/reproduce-and-fix-issues/references/verify-existing-fix.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py"
+      ],
+      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
+      "sha256": "c90eae00abcdec71a58fa8d60f2c495b082a526ad50b8e8e494837609129bf29"
+    },
+    "pstack/automations/benny/skills/setup-benny/SKILL.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Reviewed removal of how from the project-scope dependency check. Dormant reference; no automation is installed.",
+      "sha256": "1b1298536804eef289718f497a42f48aec135c8f4175b03e5ecfa11075758c59"
+    },
+    "pstack/automations/benny/skills/triage-issue-reports/SKILL.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Reviewed the change to trace the path directly instead of through how. Dormant reference; no automation is installed.",
+      "sha256": "e88bb1ccc619f93d4b787bd9156fba5159f061c653fca00b6f08c65b6c77701a"
+    },
+    "pstack/automations/benny/skills/triage-issue-reports/references/routing.example.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py"
+      ],
+      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
+      "sha256": "e5e53013692568cf69da8e8b302fff929fe2fbc9aec1a4651fd7997e2c7a4025"
+    },
+    "pstack/automations/benny/templates/configuration.example.yaml": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py"
+      ],
+      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
+      "sha256": "13e24b4ce9b9a0913916e85fe3b080b88d45f8e55dccfe8ae38e0751a997b6f5"
+    },
+    "pstack/automations/benny/templates/reproduce-automation-prompt.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py"
+      ],
+      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
+      "sha256": "71ec574f1844e379394ae4ef14c48d7df10afbaa319d395c788d7f856f0e6899"
+    },
+    "pstack/automations/benny/templates/triage-automation-prompt.md": {
+      "disposition": "dormant-reference",
+      "evidence": [
+        "docs/PARITY.md",
+        "tools/build.py"
+      ],
+      "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
+      "sha256": "e0bba594547834f013ec805915610eb597e7929efe3ffbe85ae00339ee16d474"
+    },
+    "pstack/docs/guide/01-setup.md": {
+      "disposition": "synthesized",
+      "evidence": [
+        "tools/templates/setup-guide.md",
+        "tools/build.py"
+      ],
+      "reason": "Use the installed portable setup and adapter contract. Preserve original host-specific defaults and global configuration instructions only in the unmodified upstream snapshot.",
+      "sha256": "86f1343beb84df874b9f31b9ad53dc85852a68b004cd974fb37ee130f252de0c"
+    },
+    "pstack/docs/guide/02-poteto-mode.md": {
+      "disposition": "adapted",
+      "evidence": [
+        "tools/build.py",
+        "tools/templates/setup-guide.md"
+      ],
+      "reason": "Adapt the link to the portable setup page and explain explicit skill invocation rather than assuming a persistent editor mode.",
+      "sha256": "264e3127a8fdfa6e3e2ac64645ae81e4f5fb8a3e6f00d5f98f7ffc528c8da8ff"
+    },
+    "pstack/docs/guide/04-design.md": {
+      "disposition": "adapted",
+      "evidence": [
+        "tools/build.py"
+      ],
+      "reason": "Adapt upstream delegation and setup language to the portable role contract: requested inheritance, independent contexts and configurable effort.",
+      "sha256": "e41952810df24c07a21ad10ebc2674a3350a03d4961a273fb6f681de87150a13"
+    },
+    "pstack/docs/guide/06-verify-and-ship.md": {
+      "disposition": "adapted",
+      "evidence": [
+        "tools/templates/guide/pr-lifecycle.md",
+        "tools/build.py"
+      ],
+      "reason": "Pin upstream guide sections masked by the portable documentation. Reconcile any changed source before updating; retain host privacy, authorization and independent verification gates.",
+      "sha256": "994366cec9bd2ad73e32ab3bcea516d0f063f848602efb32c51ebf801e526a8b"
+    },
+    "pstack/docs/guide/07-overnight.md": {
+      "disposition": "synthesized",
+      "evidence": [
+        "tools/templates/guide/07-overnight.md",
+        "tools/build.py"
+      ],
+      "reason": "Pin upstream guide sections masked by the portable documentation. Reconcile any changed source before updating; retain host privacy, authorization and independent verification gates.",
+      "sha256": "5bd1a4336b09947832d3b58afb22bcdfbe698ff76c1bdaab23af545f04cf8e60"
+    },
+    "pstack/docs/guide/09-make-it-yours.md": {
+      "disposition": "adapted",
+      "evidence": [
+        "tools/templates/guide/personal-mode.md",
+        "tools/build.py"
+      ],
+      "reason": "Pin upstream guide sections masked by the portable documentation. Reconcile any changed source before updating; retain host privacy, authorization and independent verification gates.",
+      "sha256": "13b1a5d079d5d493f9e9ab97bf3461b7eacd882bdc848bcb75bfd3ae810ddd51"
+    },
+    "pstack/docs/guide/README.md": {
+      "disposition": "adapted",
+      "evidence": [
+        "tools/build.py"
+      ],
+      "reason": "Adapt upstream delegation and setup language to the portable role contract: requested inheritance, independent contexts and configurable effort.",
+      "sha256": "5c888d034d38f380789fad57c2c6fa7307ace803a0622cdde9e57fa2afe182de"
+    },
+    "pstack/docs/harness/claude-code.md": {
+      "disposition": "synthesized",
+      "evidence": [
+        "tools/templates/claude-adapter.md",
+        "tools/build.py"
+      ],
+      "reason": "Use the installed portable setup and adapter contract. Preserve original host-specific defaults and global configuration instructions only in the unmodified upstream snapshot.",
+      "sha256": "289a9127a3597d7b3fbbe10c40aea4aea3f15cd5361a75be43806a07b96f634f"
+    },
+    "pstack/plugin.json": {
+      "disposition": "source-only",
+      "evidence": [
+        "tools/pstack.py",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Version-only update to 0.15.51 in the official plugin manifest; retain as source, do not install a Cursor plugin or import its host settings.",
+      "sha256": "2c873f28bbb638662ccbf5fcd9600c26fe872b63eb04a1fb29e773fe4044a622"
+    },
+    "pstack/skills/architect/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/architect/SKILL.md"
+      ],
+      "reason": "Keep the upstream two-sketch design and pass the configured architect panel to Arena for contested designs.",
+      "sha256": "aea83d7aa109eb73402182701b14c289844663ad9c8f959fedbef2df66787ce0"
+    },
+    "pstack/skills/arena/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/arena/SKILL.md"
+      ],
+      "reason": "Pin the original runner/judge contract so edits cannot be swallowed by a line transformation. Preserve the full arena workflow with caller-selected panel, independent grading with inheritance requested and no model override.",
+      "sha256": "24366948a9546dcb7dfc15a5cf7a4571edd917a8c1efef060b458a0fad608053"
+    },
+    "pstack/skills/automate-me/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/automate-me/SKILL.md"
+      ],
+      "reason": "Replace host transcript mining and automatic publication with user-selected evidence, an interview fallback, and approved project-local edits.",
+      "sha256": "ffdb2db6d56b29518f50837d4e5d9194034bb3a767d77eb76efe82351ab1489c"
+    },
+    "pstack/skills/blast-radius/SKILL.md": {
+      "disposition": "adapted",
+      "evidence": [
+        "tools/build.py"
+      ],
+      "reason": "Adapt upstream delegation and setup language to the portable role contract: requested inheritance, independent contexts and configurable effort.",
+      "sha256": "4248d03e22365207d2e5f90c9542720f80a88a6b42fd542ef88dde3cf9f9223f"
+    },
+    "pstack/skills/how/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/how/SKILL.md",
+        "docs/PARITY.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Reviewed 0.15.41 cut of how to one subagent with a short brief and no explorers, explainer template, or model routing. Override adopts the single read-only explainer and brief, keeps the direct answer for narrow questions, effort contract, current-chat model, and read-only investigation scope.",
+      "sha256": "23d5cc79a449b9838242e7af5563aa8a4f0417bab136bbcc054b4bebc7284680"
+    },
+    "pstack/skills/interrogate/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/interrogate/SKILL.md",
+        "docs/PARITY.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Reviewed 0.15.35 rewrite: adversaries run arena Phase A steps 3-4 and B, prove each finding with a run, and the lead keeps only findings a rerun confirms; rubric and lead-judgment references were deleted. Override adopts the run-proven flow and output, uses worktrees per adversary, resolves interrogate reviewers for effort and arm count, and labels the panel independent review with inheritance requested.",
+      "sha256": "3f3c2e9b8cf6b180dba9f32a4aff85e5691b09805232468e37a0ba45437a9984"
+    },
+    "pstack/skills/no-prose/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/no-prose/SKILL.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Port independent, blinded and order-balanced skill ablations as explicit audit-only work; gate edits, compute, transcript handling and external transmission.",
+      "sha256": "95434ab1187858c5f8025a2186d8dbef1b0791d3ea184e246fc1e6b8bbb8d070"
+    },
+    "pstack/skills/poteto-help/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-help/SKILL.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Route to both new skills and explain Lean prerequisites without activating an installer or changing a host.",
+      "sha256": "6fe8944414549949da1f4ae23935c7b238a24c54a35b77314ce30d1a40614412"
+    },
+    "pstack/skills/poteto-mode/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/SKILL.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Retain the new upstream principles, shortened routing and complete playbook index. Scope workers and tools to actual host permissions; preserve local model inheritance and read-only review.",
+      "sha256": "7aa026dc1fad7db0ea1ff39171e6b768ee99d03a7f46d0b9cd38973511251d81"
+    },
+    "pstack/skills/poteto-mode/playbooks/autonomous-run.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/autonomous-run.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Bound local iterative work by finite predicate, resources and checks; do not start external runs, monitors or publish based on playbook text.",
+      "sha256": "613c7b3079779ecfa27e1fb41a082711b5a1207e720b87f75c3aaa9b25aac480"
+    },
+    "pstack/skills/poteto-mode/playbooks/autopilot-full.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/autopilot-full.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Retain named owners and per-head verification within explicit scope; never automatically grant publishing, follow-up monitoring, force pushes or merges.",
+      "sha256": "2a8856b7e11590f6faba87c11520e0a20f46c78dbfdaac5eceab48ea308bf787"
+    },
+    "pstack/skills/poteto-mode/playbooks/autopilot-stack.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/autopilot-stack.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Respect dependency ordering and no-merge behavior; restacking and remote retargeting require specific permission.",
+      "sha256": "3dc6961df12a74a917571c21de482b42939b728cb4879d1852c51fd9fbabd152"
+    },
+    "pstack/skills/poteto-mode/playbooks/babysit.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/babysit.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Separate read-only status, review triage and explicitly authorized bounded repairs; comments cannot expand authority.",
+      "sha256": "06fed1fa997c8899d7365fb0f21c0177084fcb8d0561841d2eca753660f63a85"
+    },
+    "pstack/skills/poteto-mode/playbooks/bug-fix.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/bug-fix.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Keep the dual-host actual reproduction, hypothesis and rerun at the true entry point; the upstream simplification does not widen workers or model choices.",
+      "sha256": "eef68686ea0128d36979c39ce88f5cd5c248eb4e58f1ca3229692b9902961170"
+    },
+    "pstack/skills/poteto-mode/playbooks/eval.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/eval.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Port blinded matched grading, frozen criteria, order balance, control/variant transcripts and intention-to-treat accounting; only use authorized redacted artifacts and native model inheritance.",
+      "sha256": "196940939bf05151705705e333ef73e12beabe8c362f4a4593aa69fe6705cb9f"
+    },
+    "pstack/skills/poteto-mode/playbooks/feature.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/feature.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Use the named feature role for effort and retain native scoped design, implementation and verification rather than switching to another model for hard tasks.",
+      "sha256": "beb7b527049eab12052deac8a32e6ee7f6cf26e7ebffb3c3f5d6cead1ec7df7e"
+    },
+    "pstack/skills/poteto-mode/playbooks/opening-a-pr.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/opening-a-pr.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Respect the user-selected readiness, base, diff and audience; publication is separate permission and not an instruction to monitor or land.",
+      "sha256": "a14cf04833cd6a3eb899fb8814759c937294d0faa3da1ef09d568f45002026b4"
+    },
+    "pstack/skills/poteto-mode/playbooks/pause-safely.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/pause-safely.md"
+      ],
+      "reason": "Keep the explicit stop and resumable handoff without implicit commits, pushes or loss of edits.",
+      "sha256": "77968cfe5f4a71a8cd33e0ae8ffcdbd88dd693a212c240457773e6c40c96c21d"
+    },
+    "pstack/skills/poteto-mode/playbooks/perf-issue.md": {
+      "disposition": "adapted",
+      "evidence": [
+        "tools/build.py"
+      ],
+      "reason": "Adapt upstream delegation and setup language to the portable role contract: requested inheritance, independent contexts and configurable effort.",
+      "sha256": "0eb3130e34798cdc0971eb1b3582856cb81023ccab0abeb64301458660be15a1"
+    },
+    "pstack/skills/poteto-mode/playbooks/refactoring.md": {
+      "disposition": "adapted",
+      "evidence": [
+        "tools/build.py"
+      ],
+      "reason": "Adapt upstream delegation and setup language to the portable role contract: requested inheritance, independent contexts and configurable effort.",
+      "sha256": "f11ff3c3ff0ea09d3ce2db0a3c11be3a3c11c279c04b83324723d0e0f984755b"
+    },
+    "pstack/skills/poteto-mode/playbooks/session-pickup.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/session-pickup.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Verify incoming handoff facts against the current revision without reading private transcripts or assuming permission for prior promises.",
+      "sha256": "15a6b61eeb89e2dd66ab8254f7c6807694a06eb103342983a7620f10c942ecf9"
+    },
+    "pstack/skills/poteto-mode/playbooks/shipping.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/shipping.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Preserve ordered head-specific validation. Neither a green build nor a new playbook grants permission for a merge or rewritten history.",
+      "sha256": "486a6211859eeacfc9a85c7a9d2632b7dddecad189a6b2551212ef274ef1d85c"
+    },
+    "pstack/skills/poteto-mode/playbooks/worktree-cleanup.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/worktree-cleanup.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Report a git-based inventory, avoid host session scraping, and require specific authorization before any safe removal.",
+      "sha256": "2d4d3dcc9e4ddff4770c5f2a254c7915e6bbed968861cfa0c3c45bd04f99b3a5"
+    },
+    "pstack/skills/poteto-mode/worker.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/worker.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Adopt shared absolute-path worker briefing and check-backed PR evidence, never overriding user approval, scope, draft state or actual permissions.",
+      "sha256": "d051060527ab1649fb1e69d1e7d416950264f9955c3de3635c0d63569f1b90d8"
+    },
+    "pstack/skills/recall/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/recall/SKILL.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Scope handoffs to user-selected notes, visible context and verified project evidence without implicit access to private session archives.",
+      "sha256": "1f4eda450650a7bd3948f44489a94f6c692f6a14ab9ce56ab9ed6f60c50e2258"
+    },
+    "pstack/skills/reflect/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/reflect/SKILL.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Port the upstream single bounded review and accepted/rejected results; actual authorized project source only; no uploads, private session access or unapproved edits.",
+      "sha256": "6f6952f91514dc86257830da93a446c732a1af906f6acd5e5783dc587a29031e"
+    },
+    "pstack/skills/reframe/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/reframe/SKILL.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Port the permission/expertise/tools premise test as explicit read-only advice using verified non-sensitive public sources.",
+      "sha256": "1e2e8a11da838c9169dae6fb71257041cf4e91d58862d1629354648b9bd458f3"
+    },
+    "pstack/skills/setup-pstack/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/setup-pstack/SKILL.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Preserve previous role configuration, inherited current model and explicit per-role effort and panel size; do not migrate upstream vendor-specific budgets or defaults markers.",
+      "sha256": "9347e6a17d41c92fd9d57e689c63d81defbd63df18dbcd5e9858ab03de5994ea"
+    },
+    "pstack/skills/show-me-your-work/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/show-me-your-work/SKILL.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Keep a portable checkable decision log and private-run evidence boundaries; no private session scraping or cross-vendor transcript verification.",
+      "sha256": "ec29326ac20515f2941198205bec615320a55b21659692e19650530dbf217bde"
+    },
+    "pstack/skills/statechart/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/statechart/SKILL.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Document optional local Lean input, reviewed project trust, existing prerequisites and explicit isolated scratch; no implicit code execution or toolchain provisioning.",
+      "sha256": "2797da48cd8378b4667fca315d535f21340872763934db950b120ebb578f9e47"
+    },
+    "pstack/skills/statechart/scripts/lean/run.ts": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/statechart/scripts/lean/run.ts",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Fail closed with no activated local system toolchain or explicit scratch. Do not run arbitrary environment extractor commands or bootstrap a toolchain.",
+      "sha256": "ae42db5267daf109f64c73908bcec379908582862091a34273324303cf148257"
+    },
+    "pstack/skills/statechart/scripts/test/lean-cli.test.ts": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/statechart/scripts/test/lean-cli.test.ts",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Use an isolated fake explicit local toolchain to retain process/abort tests without permitting custom environment commands or installing tools.",
+      "sha256": "e5b12c3cbb50cf60f8dc2cc90060d3623922ee39b0599062d63443228391b067"
+    },
+    "pstack/skills/statechart/scripts/test/lean-live.test.ts": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/statechart/scripts/test/lean-live.test.ts",
+        "overrides/statechart/scripts/test/lean-cli.test.ts"
+      ],
+      "reason": "Test real extraction in a fresh per-test scratch root and prevent ambient replay from silently satisfying live parity.",
+      "sha256": "22dbeea6bbfb9c1c14e077d6c41af0e978ac61526157725472fb037c304b0121"
+    },
+    "pstack/skills/statechart/scripts/worker.ts": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/statechart/scripts/worker.ts",
+        "overrides/statechart/scripts/test/lean-cli.test.ts"
+      ],
+      "reason": "Distinguish a replay from current proof evidence in the human-readable report and both chart titles; retain original fresh output and reviewable facts.",
+      "sha256": "9a2ef071a41d68a93d67b4723558307d09bfbf9ff7c17591d5d797710a589f58"
+    },
+    "pstack/skills/swarm/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/swarm/SKILL.md",
+        "docs/RELEASES.md"
+      ],
+      "reason": "Preserve exact-revision and measurement requirements for workers; use native scoped model-inheriting workers with independent, permission-compatible checks.",
+      "sha256": "8558089df5320e4ddf61126ca3d638404341584c8307dd6d20f8984e5ae3bbd1"
+    }
+  },
+  "version": 1
 }

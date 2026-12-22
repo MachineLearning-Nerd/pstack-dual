@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -9,9 +10,32 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import evaluate
+import report_evaluations
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_unmodified_eval_fixture_cli(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp) / "example"
+            evaluate.prepare(project, "investigation", "codex")
+            self.assertEqual(json.loads(evaluate.cli(project, "tags", " AI ", "ai")), ["ai"])
+            self.assertEqual(evaluate.cli(project, "total", "1000", "500"), "1550")
+
+    def test_live_parent_command_defers_to_cli_unless_caller_selects(self) -> None:
+        for host, isolation in (("codex", "--ignore-user-config"), ("claude-code", "--setting-sources")):
+            with self.subTest(host=host):
+                default = evaluate.evaluation_command(host)
+                self.assertNotIn("--model", default)
+                self.assertIn(isolation, default)
+                name = "worker-lab/new:rev+1@20251001"
+                selected = evaluate.evaluation_command(host, name)
+                index = selected.index("--model")
+                self.assertEqual(selected[index + 1], name)
+                self.assertEqual(selected[:index] + selected[index + 2:], default)
+                for bad in ("--unsafe-option", "", "two tokens", "a\nb", "a\0b"):
+                    with self.assertRaises(ValueError):
+                        evaluate.evaluation_command(host, bad)
+
     def test_claude_string_messages_do_not_break_agent_receipts(self) -> None:
         events = "\n".join([json.dumps({"type": "system", "message": "progress"}),
             json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"model": "sonnet", "subagent_type": "pstack-effort-high"}}]}})])
@@ -98,12 +122,13 @@ class EvaluationTests(unittest.TestCase):
 
         for completed in [False, True]:
             events = [{"type": "item.completed", "item": {"type": "collab_tool_call", "tool": "spawn_agent",
-                "status": "completed", "receiver_thread_ids": ["child-1"]}},
+                "status": "completed", "receiver_thread_ids": ["child-1"],
+                "arguments": {"fork_turns": "none", "reasoning_effort": "high"}}},
                 {"type": "item.completed", "item": {"type": "agent_message",
                     "text": "The delegate completed reading app.py and returned normalize_tags."}}]
             if completed:
                 events.append({"type": "item.completed", "item": {"type": "collab_tool_call", "tool": "wait",
-                    "status": "completed", "agents_states": {"child-1": {"status": "completed"}}}})
+                    "status": "completed", "agents_states": {"child-1": {"status": "completed", "message": "app.py::normalize_tags"}}}})
 
             def launch(command: list[str], **kwargs: object) -> Mock:
                 process = Mock(returncode=0)
@@ -113,14 +138,102 @@ class EvaluationTests(unittest.TestCase):
             with self.subTest(completed=completed), tempfile.TemporaryDirectory() as temp:
                 with patch.object(evaluate, "prepare", side_effect=prepare), \
                      patch.object(evaluate.subprocess, "Popen", side_effect=launch), \
-                     patch.object(evaluate.subprocess, "run", return_value=Mock(stdout="", returncode=0)), \
-                     patch.object(evaluate, "codex_spawn_receipts", return_value=[{"fork_turns": "none", "reasoning_effort": "high"}]):
+                     patch.object(evaluate.subprocess, "run", return_value=Mock(stdout="", returncode=0)):
                     record = evaluate.run_case("codex", "native-delegation", Path(temp), 10)
                 self.assertEqual(record["delegation_event_observed"], True)
                 self.assertEqual(record["native_completion_observed"], completed)
                 self.assertEqual(record["pass"], completed)
                 if not completed:
                     self.assertEqual(record["error"], "no completed native delegation observed")
+
+    def test_native_result_must_be_returned_by_the_requested_child_on_both_hosts(self) -> None:
+        parent = "normalize_tags in app.py"
+        citation = "app.py::normalize_tags"
+        for host in ("codex", "claude-code"):
+            for returned, who, successful, expected in (
+                    (citation, "child", True, True), ("source unavailable", "child", True, False),
+                    ("app.py", "child", True, False), (None, "child", True, False),
+                    (citation, "other", True, False), (citation, "child", False, False)):
+                if host == "codex":
+                    args = {"fork_turns": "none", "reasoning_effort": "high"}
+                    stream = [
+                        {"type": "item.completed", "item": {"type": "collab_tool_call", "tool": "spawn_agent",
+                         "status": "completed", "arguments": args, "receiver_thread_ids": ["child"]}},
+                        {"type": "item.completed", "item": {"type": "collab_tool_call", "tool": "wait",
+                         "status": "completed", "agents_states": {who: {"status": "completed" if successful else "errored",
+                                                                      "message": returned}}}},
+                        {"type": "item.completed", "item": {"type": "agent_message", "text": parent}},
+                    ]
+                else:
+                    stream = [
+                        {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent",
+                            "id": "child", "input": {"subagent_type": "pstack-effort-high"}}]}},
+                        {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": who,
+                            "is_error": not successful, "content": [{"type": "text", "text": returned}]}]}},
+                        {"type": "result", "result": parent},
+                    ]
+                events = "\n".join(map(json.dumps, stream))
+                with self.subTest(host=host, returned=returned, who=who, successful=successful):
+                    self.assertEqual(evaluate.final_response(events, host), parent)
+                    # Regrade an old PASS, without importing its unchecked attribution to the child.
+                    with tempfile.TemporaryDirectory() as tmp:
+                        source = Path(tmp) / "result.json"
+                        source.write_text(json.dumps({"case": "native-delegation", "host": host, "pass": True,
+                                                      "checks": ["read-only delegate returned the source symbol"]}))
+                        (source.parent / "events.jsonl").write_text(events)
+                        result = report_evaluations.receipt_from_run(source)
+                        self.assertEqual(result["pass"], expected)
+                        self.assertEqual(result["native_child_citation_observed"], expected)
+                        self.assertNotIn("read-only delegate returned the source symbol", result["checks"])
+                        self.assertTrue(json.loads(source.read_text())["pass"])
+
+    def test_historical_revision_summaries_do_not_guess_from_current_checkout(self) -> None:
+        for revisions, status, single in [([None], "unknown", None), (["old"], "recorded", "old"),
+                                          (["old", None], "partial", None), (["old", "other"], "mixed", None)]:
+            with self.subTest(revisions=revisions):
+                result = report_evaluations.source_summary([{"upstream_commit": rev} for rev in revisions])
+                self.assertEqual((result["upstream_revision_status"], result["upstream_commit"]), (status, single))
+
+    def test_provenance_of_copied_distribution_never_guesses_a_git_revision(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "upstream.lock.json").write_text('{"commit": "recorded-root"}')
+            self.assertEqual(evaluate.source_provenance(root), {"upstream_commit": "recorded-root",
+                             "derivative_commit": None, "derivative_dirty": None})
+
+    def test_absent_spawn_arguments_never_trigger_session_store_lookup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"CODEX_HOME": tmp}):
+            events = "\n".join(map(json.dumps, [
+                {"type": "thread.started", "thread_id": "00000000-0000-0000-0000-000000000001"},
+                {"type": "item.completed", "item": {"type": "collab_tool_call", "tool": "spawn_agent",
+                                                     "status": "completed", "receiver_thread_ids": ["child"]}},
+            ]))
+            with patch.object(Path, "glob", side_effect=AssertionError("unexpected store search")), \
+                 patch.object(Path, "open", side_effect=AssertionError("unexpected store read")):
+                calls = evaluate.codex_spawn_receipts(events)
+            self.assertIsNone(calls)
+            with self.assertRaisesRegex(AssertionError, "arguments unavailable"):
+                evaluate.grade_native_delegation("codex", calls, completed=True)
+
+    def test_aggregation_cannot_upgrade_absent_run_local_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result = root / "result.json"
+            result.write_text(json.dumps({"host": "codex", "case": "native-delegation", "pass": True}))
+            (root / "events.jsonl").write_text("\n".join(map(json.dumps, [
+                {"type": "thread.started", "thread_id": "00000000-0000-0000-0000-000000000001"},
+                {"type": "item.completed", "item": {"type": "collab_tool_call", "tool": "spawn_agent",
+                     "status": "completed", "receiver_thread_ids": ["child"]}},
+                {"type": "item.completed", "item": {"type": "collab_tool_call", "tool": "wait",
+                     "status": "completed", "agents_states": {"child": {"status": "completed"}}}},
+            ])))
+            with patch.object(Path, "glob", side_effect=AssertionError("unexpected session search")):
+                aggregated = report_evaluations.receipt_from_run(result)
+            self.assertFalse(aggregated["pass"])
+            self.assertTrue(aggregated["native_completion_observed"])
+            self.assertEqual(aggregated["effective_model_identity"], "unverified")
+            self.assertIn("arguments unavailable", aggregated["error"])
+            self.assertTrue(json.loads(result.read_text())["pass"])  # Raw receipt is immutable.
 
     def test_claude_native_grader_requires_a_foreground_delegate_result(self) -> None:
         for background, result_id, is_error, expected in [(False, "delegate-1", False, True),
