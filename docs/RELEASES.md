@@ -231,7 +231,7 @@ Critical mode transformations also require exactly one source match.
 
 ## Deliberate host differences
 
-- Every delegate inherits the selected chat model. Effort and panel sizes remain
+- Every delegate requests inheritance of the selected chat model. Host evidence is required to confirm the effective identity. Effort and panel sizes remain
   configurable. The upstream Claude model rules do not replace this policy.
 - Shared `.agents/skills` and `.claude/skills` remain our installation paths.
   The upstream marketplace and generated plugin are not activated alongside them.

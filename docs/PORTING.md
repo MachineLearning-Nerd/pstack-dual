@@ -8,12 +8,12 @@ content, host adaptations, and workflow choices.
 
 | Upstream assumption | Portable behavior |
 | --- | --- |
-| Cursor Task calls and model slugs | Native host delegation inheriting the current chat's model; configurable effort |
+| Cursor Task calls and model slugs | Native host delegation requesting the current chat's model; configurable effort |
 | Always-applied .cursor rule | Explicit JSON resolver, project before user settings |
 | Cursor Markdown personas | Install-time Claude Markdown and Codex TOML wrappers |
 | Cloud workers | Isolated local git worktrees; serial writer if isolation fails |
 | Cursor custom mode | Explicit invocation and re-read after handoff/compaction |
-| Cursor transcript directories | Host-owned records filtered to the current workspace |
+| Cursor transcript directories | Current visible conversation and user-selected handoffs only; no private host transcript lookup |
 | Unbundled cursor-team-kit prerequisites | Three MIT-attributed skills from the same commit |
 | Built-in create-skill | Bundled portable authoring guidance |
 | Automatically open a PR at completion | Local completion unless publishing is in scope |
@@ -29,7 +29,7 @@ their filesystem existence is not proof of loading. Codex spawns that set effort
 use a fresh context and omit model overrides.
 
 Native multi-agent work can use more tokens than a single agent. Every worker
-inherits the current chat's model. Legacy role model choices are reported as
+requests chat-model inheritance. Legacy role model choices are reported as
 ignored. Two independent instances
 of the same model can provide separate review, but not cross-model evidence.
 

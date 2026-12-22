@@ -26,36 +26,43 @@ python3 "$PSTACK_SKILLS_ROOT/pstack-harness/scripts/pstack.py" resolve --host co
 ```
 
 Use `claude-code` for Claude. The result lists arms with `model` and `effort`;
-null means inherit. Every delegate uses the current chat's model. Never pass a
+null requests inheritance; it is not a receipt of the model actually used. Never pass a
 model override, choose a different role model, or change models after a rejected
 spawn. This policy supersedes model-selection examples in imported workflows.
 The user controls the model by selecting it in the chat.
 
 Project `.pstack-dual/models.json` overrides user settings for effort and panel
 size. Legacy explicit model settings remain readable but are ignored; the
-resolver reports them as `ignored_model`. Preserve separate panel arms and label
-them independent same-model review. Different efforts do not establish model
-diversity. Do not claim cross-provider execution.
+resolver reports them as `ignored_model`. Use separate contexts. For completed independent reviews, report
+“independent review; model inheritance requested.” Record actual parent and
+child model identities only when the host supplies reliable run-specific
+evidence for both. If they match, a same-model label is justified. Without
+that evidence, report identity unverified. Disclose any host-enforced override;
+if identical models are required, a confirmed mismatch fails that requirement
+and a missing receipt leaves it unverified. Do not retry with guessed models, infer applied
+effort, or claim model diversity from separate contexts.
 
 ## Task difficulty and effort
 
 Before each spawn, assess the task's difficulty, subtlety, and urgency. Select the
 role that describes the work, then resolve its configured effort. Use that exact
 effort only if the live host supports it for the current chat's model. A null
-effort inherits the parent. Assessment informs the brief, scope, and verification;
+effort requests inheritance. Assessment informs the brief, scope, and verification;
 it does not authorize raising or lowering configured effort, choosing another
 role to obtain a different effort, or changing the user's settings.
 
 Do not encode effort or fast mode in a model slug. Do not guess another effort
 after a rejected spawn. If the host cannot honor an effort, inherit and report
-the requested and inherited result. If speed controls are unavailable, report
+the request and any host-confirmed result; otherwise report effective effort unknown. If speed controls are unavailable, report
 that limitation when relevant; do not substitute another model or CLI default.
 Verification workers follow the same configured-effort contract.
+
+For every native or authorized fallback worker, put the absolute path to the bundled `poteto-mode/worker.md` in its bounded brief; a generic agent does not acquire pstack instructions on its own. This also applies to standalone skills and judges in both hosts.
 
 ## Claude Code
 
 Use the live Agent/delegation tool (older releases call it Task). Omit its `model`
-argument so the delegate inherits the chat. Use `poteto-agent` when loaded for implementation;
+argument to request the chat model. Use `poteto-agent` when loaded for implementation;
 otherwise brief a general-purpose agent to read poteto-mode and the matched
 playbook at their absolute paths. For read-only reviews, use `pstack-reviewer`
 when loaded; it has read-only tools. Resolve names from the live agent catalog.
@@ -66,7 +73,7 @@ Use the host's supported background/wait mechanisms. Do not invent fields.
 ## Codex
 
 Use native `spawn_agent` when available and omit `model`. Set `fork_turns: "none"`
-when setting `reasoning_effort`; a full-history fork inherits the parent's identity.
+when setting `reasoning_effort`; a full-history fork carries parent context, not proof of model identity.
 Pass the resolved effort only when supported without changing the model. Set the custom agent type when the
 live tool exposes it; otherwise include the persona and absolute skill paths in
 the brief. Use the host's message, wait, and close capabilities as exposed.

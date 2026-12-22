@@ -11,16 +11,17 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from typing import Any
 
 HOSTS = ("codex", "claude-code")
 INHERIT = {"inherit-parent", "inherit", "auto"}
 EFFORTS = {"low", "medium", "high", "xhigh", "max", "ultra"}
 ROLES = {"default", "feature", "refactoring", "bug-fix", "perf-issue", "hillclimb",
-         "judgment and prose", "hardest tasks", "reflect tooling", "reflect judgment",
-         "reflect divergent", "reflect synthesizer", "swarm workers", "trail reviewer"}
-# Upstream 0.15.40-0.15.41 removed these delegations; old configs stay readable.
-RETIRED_ROLES = {"how explorer", "how explainer", "why investigators", "why synthesizer"}
+         "judgment and prose", "hardest tasks", "swarm workers", "trail reviewer"}
+# Removed delegations stay readable as legacy configuration.
+RETIRED_ROLES = {"how explorer", "how explainer", "why investigators", "why synthesizer",
+                 "reflect tooling", "reflect judgment", "reflect divergent", "reflect synthesizer"}
 PANELS = {"arena runners", "arena cross-judge pool", "architect runners", "interrogate reviewers"}
 LEDGER = ".pstack-dual/install.json"
 
@@ -37,10 +38,16 @@ def digest(data: bytes) -> str:
 
 
 def load_json(path: Path) -> dict[str, Any]:
-    value = json.loads(path.read_text())
+    value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
         raise ValueError(f"{path}: expected an object")
     return value
+
+
+def valid_model_id(value: Any) -> bool:
+    """An opaque host identifier, not an option or multiple tokens."""
+    return (isinstance(value, str) and bool(value) and not value.startswith("-")
+            and value.isprintable() and not any(ch.isspace() for ch in value))
 
 
 def validate_entry(entry: Any, host: str) -> None:
@@ -48,7 +55,7 @@ def validate_entry(entry: Any, host: str) -> None:
         raise ValueError("role entries accept only model and effort")
     model = entry.get("model", "inherit-parent")
     effort = entry.get("effort", "inherit-parent")
-    if not isinstance(model, str) or not model or not re.fullmatch(r"[\w.\[\]/:-]+", model):
+    if not isinstance(model, str) or not model or not model.isprintable() or any(ch.isspace() for ch in model):
         raise ValueError("model must be a nonempty model identifier")
     if not isinstance(effort, str) or effort not in EFFORTS | INHERIT:
         raise ValueError(f"unsupported effort: {effort}")
@@ -141,19 +148,19 @@ def native_agents(root: Path, host: str) -> dict[str, bytes]:
     files = {}
     for name, (description, prompt) in briefs.items():
         if host == "codex":
-            body = f'name = {json.dumps(name)}\ndescription = {json.dumps(description)}\ndeveloper_instructions = {json.dumps(prompt)}\n'
+            body = f'name = {json.dumps(name)}\ndescription = {json.dumps(description)}\ndeveloper_instructions = {json.dumps(prompt, ensure_ascii=False)}\n'
             if name != "poteto-agent":
                 body += 'sandbox_mode = "read-only"\n'
             files[f".codex/agents/{name}.toml"] = body.encode()
         else:
-            body = f"---\nname: {name}\ndescription: {description}\n"
+            body = f"---\nname: {name}\ndescription: {description}\nmodel: inherit\n"
             if name != "poteto-agent":
                 body += "tools: Read, Glob, Grep, Bash\npermissionMode: plan\n"
             body += f"---\n\n{prompt}\n"
             files[f".claude/agents/{name}.md"] = body.encode()
     if host == "claude-code":
         for effort in sorted(EFFORTS - {"ultra"}):
-            body = f"---\nname: pstack-effort-{effort}\ndescription: Pstack delegate with {effort} reasoning effort; takes the persona from its brief.\neffort: {effort}\n---\n\nRead {worker} first. Follow the provided persona, bounded scope, and {harness}.\n"
+            body = f"---\nname: pstack-effort-{effort}\ndescription: Pstack delegate with {effort} reasoning effort; takes the persona from its brief.\neffort: {effort}\nmodel: inherit\n---\n\nRead {worker} first. Follow the provided persona, bounded scope, and {harness}.\n"
             files[f".claude/agents/pstack-effort-{effort}.md"] = body.encode()
     return files
 
@@ -237,11 +244,12 @@ def install(root: Path, hosts: list[str], dry_run: bool = False) -> dict[str, An
     journal = {"version": 1, "hosts": hosts, "files": {**ledger["files"], **desired},
                "previous_files": {**ledger.get("previous_files", {}), **ledger["files"]}}
     temporary_ledger = ledger_path.with_suffix(".pending")
-    with temporary_ledger.open("x") as stream:
+    with temporary_ledger.open("x", encoding="utf-8", newline="\n") as stream:
         stream.write(json.dumps(journal, indent=2) + "\n")
     temporary_ledger.replace(ledger_path)
     source = skills_root()
     bundle_prefix = ".pstack-dual/bundle/skills/"
+    required_executables = []
     for rel, payload in plan.items():
         path = safe_path(root, rel)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -258,14 +266,17 @@ def install(root: Path, hosts: list[str], dry_run: bool = False) -> dict[str, An
         if isinstance(payload, bytes) and rel.startswith(bundle_prefix):
             executable = (source / rel.removeprefix(bundle_prefix)).stat().st_mode & 0o111
             mode = path.stat().st_mode & 0o777
-            if executable and mode & executable != executable:
-                path.chmod(mode | executable)
+            if executable:
+                required_executables.append(rel)
+                if mode & executable != executable:
+                    path.chmod(mode | executable)
     for rel in set(ledger["files"]) - set(plan):
         path = safe_path(root, rel)
         if state(path) is not None:
             path.unlink()
-    new_ledger = {"version": 1, "hosts": hosts, "files": {rel: state(root / rel) for rel in plan}}
-    ledger_path.write_text(json.dumps(new_ledger, indent=2) + "\n")
+    new_ledger = {"version": 1, "hosts": hosts, "files": {rel: state(root / rel) for rel in plan},
+                  "required_executables": sorted(required_executables)}
+    ledger_path.write_text(json.dumps(new_ledger, indent=2) + "\n", encoding="utf-8", newline="\n")
     return {"destination": str(root), "hosts": hosts, "files": len(plan), "native_activation": "unverified; start a fresh session and inspect the catalog"}
 
 
@@ -294,31 +305,46 @@ def uninstall(root: Path) -> dict[str, Any]:
     return {"removed_files": len(ledger["files"]), "config_preserved": True}
 
 
-# Model names are valid archival evidence and may occur in negative test data.
-# Reject recognizable selectors in the Markdown we actually ship as guidance.
-# Product names (e.g. a bot webhook) and formal verification models are not selectors.
-NAMED_MODEL = re.compile(
-    r"\b(?:opus|sonnet|haiku|fable)\b|\b(?:claude|gemini|gpt|grok)[- ]?\d|\bgemini-\*",
-    re.I,
+# A bounded lint for instructions, not a model catalog or proof of neutrality.
+# Match selector *syntax* for arbitrary literal IDs; match common branded names
+# only after directive verbs. Historical mentions and ordinary nouns are fine.
+MODEL_ASSIGNMENT = re.compile(
+    r"""(?imx)(?:(?:^\s*|[{`,(]\s*|(?=["']))["']?model["']?\s*[:=]\s*|--model(?:\s+|=))"""
+    r"""[`"']?([\w./:@+\[\]-]+)"""
+)
+LITERAL_SELECTION = re.compile(
+    r"(?im)^\s*(?:[-*]\s+)?(?:set (?:the |worker |parent |delegate |reviewer )?model to|"
+    r"(?:use|select|choose) (?:the )?model)\s+[`'\"]([^\s`'\"]+)[`'\"]"
+)
+MODEL_DIRECTIVE = re.compile(
+    r"(?im)(?:^|[.!?:]\s+|^\s*[-*]\s+)\s*"
+    r"(?:use|run|choose|select|pick|prefer|use the model|switch to|fall back to)\s+"
+    r"[`'\"*]*(?:opus|sonnet|haiku|fable|(?:claude-(?:opus|sonnet|haiku|fable)|(?:gemini|gpt|grok)-\d)[\w.-]*)\b"
 )
 
 
 def check_portable_guidance(path: Path, text: str) -> None:
-    if NAMED_MODEL.search(text):
-        raise ValueError(f"unadapted named model in portable guidance: {path}")
+    for match in MODEL_ASSIGNMENT.finditer(text):
+        if match[1].lower() not in INHERIT | {"null", "none"}:
+            raise ValueError(f"unadapted literal model selection in portable guidance: {path}")
+    if any(m[1].lower() not in INHERIT for m in LITERAL_SELECTION.finditer(text)):
+        raise ValueError(f"unadapted literal model directive in portable guidance: {path}")
+    if MODEL_DIRECTIVE.search(text):
+        raise ValueError(f"unadapted named model directive in portable guidance: {path}")
     if re.search(r"pick your models|on the configured models|on a different model family|"
                  r"ask more than one model|using your configured [\w-]+ model|cheaper models|model-to-task", text, re.I):
         raise ValueError(f"role-specific model routing in portable guidance: {path}")
 
 
-def validate_bundle() -> dict[str, Any]:
-    source = skills_root()
+def validate_bundle(source: Path | None = None) -> dict[str, Any]:
+    if source is None:
+        source = skills_root()
     skills = sorted(source.glob("*/SKILL.md"))
     if not skills:
         raise ValueError("bundle has no skills; run tools/build.py")
     names = set()
     for path in skills:
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         match = re.match(r"---\n(.*?)\n---\n", text, re.S)
         if not match:
             raise ValueError(f"missing frontmatter: {path}")
@@ -332,7 +358,7 @@ def validate_bundle() -> dict[str, Any]:
         if not (path.parent / "LICENSE").is_file():
             raise ValueError(f"missing attribution: {path}")
     index = source / "poteto-mode/SKILL.md"
-    index_text = index.read_text()
+    index_text = index.read_text(encoding="utf-8")
     for heading, prefix, suffix in (("Principles", "../principle-", "/SKILL.md"),
                                      ("Playbooks", "playbooks/", ".md")):
         section = re.search(rf"^## {heading}\n(.*?)(?=^## |\Z)", index_text, re.M | re.S)
@@ -354,7 +380,7 @@ def validate_bundle() -> dict[str, Any]:
     for path in source.rglob("*.md"):
         if "node_modules" in path.relative_to(source).parts:
             continue
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         check_portable_guidance(path, text)
         if re.search(r"~?/\.cursor/", text):
             raise ValueError(f"unadapted Cursor path: {path}")
@@ -371,23 +397,74 @@ def validate_bundle() -> dict[str, Any]:
                 raise ValueError(f"broken reference {target}: {path}")
     for relative in ("docs/guide", "docs/harness"):
         for path in (source.parent / relative).rglob("*.md"):
-            check_portable_guidance(path, path.read_text())
+            check_portable_guidance(path, path.read_text(encoding="utf-8"))
     return {"skills": len(skills), "references": "valid", "licenses": "present"}
 
 
 def doctor(project: Path) -> dict[str, Any]:
-    report = {"bundle": validate_bundle(), "clis": {}, "configuration": {}, "native_files": {}}
-    for host in HOSTS:
+    project = project.resolve()
+    ledger_path = safe_path(project, LEDGER)
+    if ledger_path.is_symlink() or not ledger_path.is_file():
+        raise ValueError(f"no project-local installation ledger at {ledger_path}")
+    ledger = load_json(ledger_path)
+    hosts, files = ledger.get("hosts"), ledger.get("files")
+    if (ledger.get("version") != 1 or not isinstance(hosts, list) or not hosts
+            or not all(host in HOSTS for host in hosts) or not isinstance(files, dict) or not files):
+        raise ValueError("invalid project-local installation ledger")
+    for relative, expected in files.items():
+        parts = Path(relative).parts
+        bundled = parts[:2] == (".pstack-dual", "bundle")
+        agent = len(parts) == 3 and parts[0] in {".codex", ".claude"} and parts[1] == "agents"
+        skill_link = len(parts) == 3 and parts[0] in {".agents", ".claude"} and parts[1] == "skills"
+        if not (bundled or agent or skill_link):
+            raise ValueError(f"unexpected installation ledger path: {relative}")
+        if (not isinstance(expected, dict) or expected.get("type") != ("link" if skill_link else "file")
+                or state(safe_path(project, relative)) != expected):
+            raise ValueError(f"missing or changed installed file: {relative}")
+    if os.name == "posix":
+        required = ledger.get("required_executables", [])
+        if not isinstance(required, list):
+            raise ValueError("invalid executable metadata in installation ledger")
+        # Older ledgers did not record mode intent. This documented POSIX
+        # launcher is still required whenever it is present in an installed bundle.
+        launcher = ".pstack-dual/bundle/skills/statechart/scripts/statechart"
+        for rel in [*required, *([launcher] if launcher in files and launcher not in required else [])]:
+            if (not isinstance(rel, str) or rel not in files or files[rel].get("type") != "file"
+                    or not os.access(safe_path(project, rel), os.X_OK)):
+                raise ValueError(f"installed helper not executable: {rel}")
+    source = safe_path(project, ".pstack-dual/bundle/skills/poteto-mode/SKILL.md").parents[1]
+    # Do not follow new or redirected links into another checkout while examining Markdown.
+    for rel in ("skills", "docs/guide", "docs/harness"):
+        directory = project / ".pstack-dual/bundle" / rel
+        if not directory.resolve().is_relative_to(project / ".pstack-dual/bundle") or not directory.is_dir():
+            raise ValueError(f"missing or redirected installed directory: {rel}")
+        for path in directory.rglob("*"):
+            if path.is_symlink() and "node_modules" not in path.relative_to(directory).parts:
+                raise ValueError(f"unexpected symlink in installed bundle: {path}")
+    report = {"bundle": validate_bundle(source), "clis": {}, "configuration": {}, "native_files": {}}
+    config_path = safe_path(project, ".pstack-dual/models.json")
+    if config_path.is_symlink():
+        raise ValueError("doctor does not follow a symlinked project configuration")
+    if config_path.exists():
+        validate_config(load_json(config_path))
+    for host in hosts:
         executable = "claude" if host == "claude-code" else "codex"
-        if shutil.which(executable):
-            run = subprocess.run([executable, "--version"], capture_output=True, text=True, timeout=10)
-            report["clis"][host] = run.stdout.strip() if run.returncode == 0 else "version check failed"
-        else:
-            report["clis"][host] = "not installed"
-        report["configuration"][host] = resolve(host, project, "feature")
-        report["native_files"][host] = {rel: "current" if (project / rel).is_file() and (project / rel).read_bytes() == expected
-                                       else "modified" if (project / rel).exists() else "missing"
-                                       for rel, expected in native_agents(project.resolve(), host).items()}
+        report["clis"][host] = "on PATH" if shutil.which(executable) else "not installed"
+        report["configuration"][host] = "project config valid" if config_path.exists() else "no project config"
+        report["native_files"][host] = {}
+        for rel in native_agents(project, host):
+            if rel not in files:
+                raise ValueError(f"missing installed native agent: {rel}")
+            if host == "codex":
+                tomllib.loads((project / rel).read_text(encoding="utf-8"))
+            report["native_files"][host][rel] = "matches install ledger"
+        directory = ".agents/skills" if host == "codex" else ".claude/skills"
+        for skill in source.glob("*/SKILL.md"):
+            name = skill.parent.name
+            relative = f"{directory}/{name}"
+            link = safe_path(project, relative)
+            if relative not in files or not link.is_symlink() or link.resolve() != skill.parent:
+                raise ValueError(f"missing or wrong installed skill link: {relative}")
     report["native_activation"] = "unverified; inspect a fresh session's agent catalog"
     return report
 
@@ -404,7 +481,7 @@ def main(argv: list[str] | None = None) -> int:
     command = commands.add_parser("resolve")
     command.add_argument("--host", choices=HOSTS, required=True)
     command.add_argument("--project", type=Path, required=True)
-    command.add_argument("--role", choices=sorted(ROLES | PANELS), required=True)
+    command.add_argument("--role", choices=sorted(ROLES | PANELS | RETIRED_ROLES), required=True)
     command = commands.add_parser("doctor")
     command.add_argument("--project", type=Path, required=True)
     commands.add_parser("validate")
@@ -437,7 +514,7 @@ def main(argv: list[str] | None = None) -> int:
             path = safe_path(project, ".pstack-dual/models.json")
             path.parent.mkdir(parents=True, exist_ok=True)
             value = {"version": 1, **{host: {"default": {"model": "inherit-parent", "effort": "inherit-parent"}} for host in HOSTS}}
-            with path.open("x") as stream:
+            with path.open("x", encoding="utf-8", newline="\n") as stream:
                 stream.write(json.dumps(value, indent=2) + "\n")
             result = {"created": str(path)}
         print(json.dumps(result, indent=2))

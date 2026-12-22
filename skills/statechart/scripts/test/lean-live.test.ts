@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { compileLean } from "../lean/pipeline.ts";
 import { extractFacts, extractFactsBatch } from "../lean/run.ts";
@@ -13,6 +13,22 @@ const corpus = path.join(here, "lean-corpus");
 const entryTs = path.join(here, "../statechart.ts");
 const read = (file: string) => fs.readFileSync(file, "utf8");
 const skipLive = !process.env.LEAN_SYSROOT;
+
+// Node runs these top-level cases sequentially within this test-file process.
+function useLiveScratch(t: TestContext, tmp: string): void {
+  const saved = {
+    STATECHART_LEAN_REPLAY: process.env.STATECHART_LEAN_REPLAY,
+    PSTACK_LEAN_SCRATCH_ROOT: process.env.PSTACK_LEAN_SCRATCH_ROOT,
+  };
+  t.after(() => {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  delete process.env.STATECHART_LEAN_REPLAY;
+  process.env.PSTACK_LEAN_SCRATCH_ROOT = tmp;
+}
 
 function runLiveCli(file: string, theorem: string, out: string) {
   return spawnSync(process.execPath, [entryTs, file, theorem, "--out", out], {
@@ -25,8 +41,9 @@ for (const name of fs.readdirSync(corpus).sort()) {
   const dir = path.join(corpus, name);
   if (!fs.statSync(dir).isDirectory()) continue;
 
-  test(`live Lean v4.34.1 corpus parity: ${name}`, { skip: skipLive }, () => {
+  test(`live Lean v4.34.1 corpus parity: ${name}`, { skip: skipLive }, (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `statechart-live-${name}-`));
+    useLiveScratch(t, tmp);
     try {
       const leanFile = path.join(tmp, `${name}.lean`);
       fs.copyFileSync(path.join(dir, `${name}.lean`), leanFile);
@@ -60,8 +77,9 @@ for (const name of fs.readdirSync(corpus).sort()) {
 test(
   "live extraction isolates facts from #eval and #print stdout in the Lean file",
   { skip: skipLive },
-  async () => {
+  async (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-stdout-"));
+    useLiveScratch(t, tmp);
     try {
       const file = path.join(tmp, "Noisy.lean");
       fs.writeFileSync(
@@ -88,8 +106,9 @@ test(
 test(
   "live extraction ignores errors in unrelated sibling declarations in the same file",
   { skip: skipLive },
-  async () => {
+  async (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-sibling-err-"));
+    useLiveScratch(t, tmp);
     try {
       const file = path.join(tmp, "SiblingErr.lean");
       fs.writeFileSync(
@@ -118,8 +137,9 @@ test(
 test(
   "unsound proof.mmd cases exit 1, never report Clean, and mark at least one proof block",
   { skip: skipLive },
-  async () => {
+  async (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-unsound-"));
+    useLiveScratch(t, tmp);
     try {
       const file = path.join(tmp, "Unsound.lean");
       fs.writeFileSync(
@@ -245,8 +265,9 @@ test(
 test(
   "verdict consistency, mutual/aux-name blame, CRLF slicing, and unsafe/non-theorem rejection",
   { skip: skipLive },
-  async () => {
+  async (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-consistency-"));
+    useLiveScratch(t, tmp);
     try {
       const genFile = path.join(tmp, "GenSorry.lean");
       fs.writeFileSync(
@@ -338,8 +359,9 @@ test(
 test(
   "term-mode have/let inner by-proofs are marked partial and independent mutual siblings do not pollute diagnostics",
   { skip: skipLive },
-  async () => {
+  async (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-partial-mutual-"));
+    useLiveScratch(t, tmp);
     try {
       const partialFile = path.join(tmp, "Partial.lean");
       fs.writeFileSync(
@@ -481,8 +503,9 @@ test(
 test(
   "no invented edges or cycles on mutual sorries, multi-arg where helpers, or cross-file line collisions",
   { skip: skipLive },
-  async () => {
+  async (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-mutual-edges-"));
+    useLiveScratch(t, tmp);
     try {
       const r1File = path.join(tmp, "MutualEdges.lean");
       const pBlocks = Array.from({ length: 10 }, (_, i) =>
@@ -669,8 +692,9 @@ test(
 test(
   "mutual termination never shows Proven, local hyp shadowing, decreasing_by, or-patterns, default fields, and doubt-specific badges/legends",
   { skip: skipLive },
-  async () => {
+  async (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-badges-"));
+    useLiveScratch(t, tmp);
     try {
       const fPath = path.join(tmp, "Badges.lean");
       fs.writeFileSync(
@@ -820,8 +844,9 @@ test(
 test(
   "cross-file same-line gaps, where-helper targets, per-doubt coverage, mid-box hyps, tainted ancestors, term errors, clean mutuals, nested/dotted structs, and mixed legends",
   { skip: skipLive },
-  async () => {
+  async (t) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-coverage-"));
+    useLiveScratch(t, tmp);
     try {
       const pkgDir = path.join(tmp, "CrossFilePkg");
       fs.mkdirSync(path.join(pkgDir, "CrossFilePkg"), { recursive: true });

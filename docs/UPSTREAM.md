@@ -57,8 +57,16 @@ python3 -m unittest discover -s tests
 
 `--source-checkout /absolute/path/to/clean/official/checkout` avoids another
 fetch. Its HEAD must equal the full requested commit, with no changes to the
-selected source. A dry run does not test future generated payloads. A successful
-import builds, validates the bundle and checks actual payload coverage.
+selected source. This option imports **working-tree bytes**, not Git blobs: a
+clean status alone does not prove that checkout filters left the bytes unchanged.
+Use the default fetch when uncertain. For an offline import, use a fresh clone
+with `git clone --config core.autocrlf=false --config core.eol=lf ...` and
+no content-changing checkout filters on the selected files. Changing the setting
+after checkout does not restore bytes already converted. Do not refresh lock or
+review hashes to accept newline-only differences.
+
+A dry run does not test future generated payloads. A successful import builds,
+validates the bundle and checks actual payload coverage.
 
 The updater installs snapshot, lock, license and review ledger together. If a
 build or validation step fails, it restores all four plus the exact previous

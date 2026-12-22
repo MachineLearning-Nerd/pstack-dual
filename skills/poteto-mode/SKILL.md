@@ -9,8 +9,8 @@ disable-model-invocation: true
 
 Read [pstack-harness](../pstack-harness/SKILL.md) before using this workflow.
 Its native-tool, role-config, scope, and permission contract takes precedence over
-backend-specific examples below. Every delegate inherits the current chat's model;
-never pass a model override, including when an imported example requests one.
+backend-specific examples below. Request inheritance by omitting native model overrides. Separate review contexts
+do not establish backend identity; follow the harness for evidence and reporting.
 Read only the references needed for this task.
 
 # Poteto mode
@@ -75,7 +75,7 @@ Continue reversible work within the user's authorized scope. Follow host permiss
 
 ## Subagents
 
-Use native agents through pstack-harness with scoped evidence pointers and the actual read-only or implementation mode. Keep the current chat's model: omit model selection; resolve only the role's supported effort and panel size. Preserve configured efforts. Report unavailable delegation or verification and do not describe independent same-model review as model diversity. Use background execution only if supported.
+Use native agents through pstack-harness with scoped evidence pointers and the actual read-only or implementation mode. Request session-model inheritance: omit model selection; resolve only the role's supported effort and panel size. Preserve configured efforts. Report unavailable delegation or verification and distinguish completed independent review from verified model identity. Use background execution only if supported.
 
 Verify each actual diff and its evidence. Prefer a fresh agent for independent work; resume an existing agent only if its checkout, outstanding edits or running process matter.
 

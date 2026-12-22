@@ -68,7 +68,7 @@ Continue reversible work within the user's authorized scope. Follow host permiss
 
 ## Subagents
 
-Use native agents through pstack-harness with scoped evidence pointers and the actual read-only or implementation mode. Keep the current chat's model: omit model selection; resolve only the role's supported effort and panel size. Preserve configured efforts. Report unavailable delegation or verification and do not describe independent same-model review as model diversity. Use background execution only if supported.
+Use native agents through pstack-harness with scoped evidence pointers and the actual read-only or implementation mode. Request session-model inheritance: omit model selection; resolve only the role's supported effort and panel size. Preserve configured efforts. Report unavailable delegation or verification and distinguish completed independent review from verified model identity. Use background execution only if supported.
 
 Verify each actual diff and its evidence. Prefer a fresh agent for independent work; resume an existing agent only if its checkout, outstanding edits or running process matter.
 

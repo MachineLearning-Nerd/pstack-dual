@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { inspect } from "node:util";
 import { checkView } from "./frontends/view.ts";
 import { checkLeanView } from "./lean/frontends/view.ts";
+import { shortName } from "./lean/ir.ts";
 import { compileLean } from "./lean/pipeline.ts";
 import { extractFacts } from "./lean/run.ts";
 import { compile } from "./pipeline.ts";
@@ -22,8 +23,21 @@ try {
       viewFile ? await import(pathToFileURL(path.resolve(viewFile)).href) : {},
       inspect,
     );
+    const replay = Boolean(process.env.STATECHART_LEAN_REPLAY);
     const facts = await extractFacts({ file: leanFile, theorem });
-    const compiled = compileLean(facts, { view, tactics: tacticsFlag === "1" });
+    // Include provenance on each human-readable artifact, even when a view supplies titles.
+    const replayTitle = (title: string) => "Replay (not fresh verification): " + title;
+    const displayView = replay ? {
+      ...view,
+      title: {
+        lemmas: replayTitle(view.title?.lemmas ?? `${shortName(facts.target)} - lemmas`),
+        proof: replayTitle(view.title?.proof ?? `${shortName(facts.target)} - proof`),
+      },
+    } : view;
+    const compiled = compileLean(facts, { view: displayView, tactics: tacticsFlag === "1" });
+    if (replay) {
+      compiled.files.set("report.md", "> **Replay of saved facts, not fresh verification.** Lean was not run.\n\n" + compiled.report);
+    }
     exit = compiled.exit;
     fs.mkdirSync(draft);
     for (const [name, content] of compiled.files) {

@@ -50,10 +50,14 @@ python3 tools/report_evaluations.py --runs evals/runs/<run-1> evals/runs/<run-2>
 Use only actual completed run directories. The aggregator refuses missing inputs.
 For the optional inheritance test, run evaluate.py with
 `--cases native-delegation`. It checks that native calls omit model overrides
-and request the configured effort. It requires a matching completed child state
-for Codex or a successful foreground agent result for Claude. A launch event or
-the parent's prose alone does not establish completed independent work.
-The older model-selection receipts do not verify this current-chat policy.
+and request the configured effort. The grader uses only the isolated run's structured
+stdout events: a matching completed child state for Codex or a successful foreground
+agent result for Claude. The identified child must return the requested file-and-symbol citation. A launch, a
+parent’s correct answer, another child’s answer, or private session history cannot supply it. A passing receipt verifies the requested
+call and its completion, not the effective model identity or applied effort.
+The older model-selection receipts do not verify this current-chat policy. New runs record the
+upstream pin and, in a Git checkout, the derivative revision and dirty status. Aggregating
+historical receipts reports missing or mixed pins rather than substituting the current release.
 
 For the 0.15.25 import, the upstream helper suite passed 68 tests covering plan
 fences, orchestration state, review-thread pagination, and approval gates. Strict
@@ -61,15 +65,14 @@ TypeScript checking also passed. These checks ran on a disposable copy of the
 generated scripts with the frozen Bun lockfile. They use local fixtures and fake
 forge readers, not live agent sessions or permission to merge anything.
 
-To repeat these checks without adding dependencies to the immutable source or
-generated package, copy the scripts to a temporary directory first:
+To run the **current** helper suite (the plan checker was retired in 0.15.51), copy the scripts to a temporary directory first. This does not replay the historical plan-check receipt:
 
 ```sh
 pstack_test_dir=$(mktemp -d /tmp/pstack-script-check.XXXXXX)
 cp -a skills/poteto-mode/scripts/. "$pstack_test_dir/"
 cd "$pstack_test_dir"
 bun install --frozen-lockfile
-bun test watch-pr check-plan.test.ts
+bun run test
 ./node_modules/.bin/tsc --project watch-pr/tsconfig.json --noEmit --strict
 ```
 
@@ -132,5 +135,7 @@ interactive chat. By default it requests no parent model: the isolated CLI makes
 that choice. To reproduce a specific run, the caller can pass `--codex-model ID`
 and/or `--claude-code-model ID` for the selected hosts. The receipt's
 `requested_parent_model` records the request, not proof of which backend ran.
-Delegates still inherit the evaluation session's model. Existing archived
-receipts describe their original runs and are not rerun by this change.
+Delegates request inheritance by omitting the model override. That request alone
+does not establish the backend identity of either process; actual identity needs
+direct host evidence. Existing archived receipts describe their original runs and
+are not rerun by this change.

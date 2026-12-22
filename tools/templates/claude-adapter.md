@@ -7,7 +7,7 @@ global rules. Start with [setup](../guide/01-setup.md).
 
 Invoke installed skills using `/name`. When authorized to delegate, use the
 native agent tool and omit its `model` argument. Independent reviewers use
-separate contexts on the same session model. Effort is independent of model
+separate contexts and request session-model inheritance. Actual identity requires run-specific host evidence. Effort is independent of model
 selection: use the appropriate installed effort agent only when the live catalog
 supports it. If unavailable, report the limitation; never silently reroute.
 

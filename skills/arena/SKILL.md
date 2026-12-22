@@ -9,8 +9,8 @@ disable-model-invocation: true
 
 Read [pstack-harness](../pstack-harness/SKILL.md) before using this workflow.
 Its native-tool, role-config, scope, and permission contract takes precedence over
-backend-specific examples below. Every delegate inherits the current chat's model;
-never pass a model override, including when an imported example requests one.
+backend-specific examples below. Request inheritance by omitting native model overrides. Separate review contexts
+do not establish backend identity; follow the harness for evidence and reporting.
 Read only the references needed for this task.
 
 # Arena
@@ -23,18 +23,18 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners. Resolve `arena runners` through pstack-harness and spawn one runner per resolved arm. Every runner inherits the current chat's model; omit the model argument. If a spawn fails, drop that seat and say so; with fewer than two runners left, add one more arm on the current chat's model. Spawn more runners when the arena covers multiple design directions. Pick each runner's effort per [the effort contract](../pstack-harness/SKILL.md#task-difficulty-and-effort).
+3. Direct Arena calls resolve the `arena runners` panel. When Architect calls Arena, resolve `architect runners` **instead**, with no additional Arena seats. Use one candidate per resolved arm and its configured effort; each requests session-model inheritance. Never choose a replacement model. Do not silently expand the panel. Report missing seats. If fewer than two candidates complete, report the comparison unavailable rather than calling it a bakeoff.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
 
-Spawn all N subagents in one message with `run_in_background: true`, each with the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected.
+Launch the configured candidates with the host’s available native mechanism, concurrently when supported, each with the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected.
 
-If a candidate produces no output, proceed with N-1 and note the dropout.
+Note each dropout; proceed to ranking only with at least two completed candidates.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one fresh read-only judge that wrote no candidate. It inherits the current chat's model; resolve `arena cross-judge pool` through pstack-harness only for its effort. This is independent same-model judgment, not a judge from another vendor, so never describe it as model diversity. If the host cannot spawn the judge, skip it, pick the base alone in Phase D, and report the missing independent review. Otherwise have the judge score each candidate by path against the frozen rubric and recommend a base.
+After all Phase B candidates complete, spawn one fresh read-only judge that wrote no candidate. Omit the model override; resolve `arena cross-judge pool` through pstack-harness only for its effort. Report independent review with inheritance requested. Claim matching models only with host evidence of both identities; disclose a forced override or missing receipt. If the host cannot spawn the judge, skip it, pick the base alone in Phase D, and report the missing independent review. Otherwise have the judge score each candidate by path against the frozen rubric and recommend a base.
 
 ## Phase D: Pick a base
 

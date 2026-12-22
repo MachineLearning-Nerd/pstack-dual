@@ -9,8 +9,8 @@ disable-model-invocation: true
 
 Read [pstack-harness](../pstack-harness/SKILL.md) before using this workflow.
 Its native-tool, role-config, scope, and permission contract takes precedence over
-backend-specific examples below. Every delegate inherits the current chat's model;
-never pass a model override, including when an imported example requests one.
+backend-specific examples below. Request inheritance by omitting native model overrides. Separate review contexts
+do not establish backend identity; follow the harness for evidence and reporting.
 Read only the references needed for this task.
 
 # Statechart
@@ -47,7 +47,7 @@ Run against a `.lean` file pinned to Lean `v4.34.1`, or a standalone `.lean` fil
 - The dual distribution requires an absolute `LEAN_SYSROOT` with reviewed, preinstalled native `bin/lean` and `bin/lake` for `v4.34.1`. No PATH lookup, shim discovery, or automatic installation. Stop if not provisioned; do not install a toolchain merely to run this skill.
 - Copy the reviewed input and its dependencies to a fresh disposable directory outside the source checkout. Set `PSTACK_LEAN_SCRATCH_ROOT` to its absolute path; the input file and the entire Lake package must be inside that scratch area. Set `--out` to a new scratch directory. Lake setup can write `.lake/` and `lake-manifest.json`. A path check is not an operating-system sandbox: inspect dependencies and symlinks; an ordinary copy sharing links back to the checkout is not isolated.
 - Lean elaboration, Lake package configuration, and JS/TS `--view` modules execute code. Use trusted files only, in a disposable offline environment with no credentials or production mounts. The CLI inherits its environment; it does not enforce network or filesystem isolation. Prefer no custom view. Do not upload sources/diagrams to online renderers without approval.
-- `STATECHART_LEAN_EXTRACT_CMD` is disabled. `STATECHART_LEAN_REPLAY` can render previously reviewed JSON facts without invoking Lean; report **replay**, not fresh verification. Its filename/theorem-name checks are not a binding to the current source contents.
+- `STATECHART_LEAN_EXTRACT_CMD` is disabled. `STATECHART_LEAN_REPLAY` can render previously reviewed JSON facts without invoking Lean; report **replay**, not fresh verification. A replay labels the report and charts. It checks the source basename and the exact theorem name or a dotted suffix; it does not bind facts to current source contents.
 
 ## TLA+ workflow
 
@@ -101,8 +101,8 @@ Aim for 20 arrows or fewer. First coarsen `state()` labels. Merge values that be
 
 One run elaborates `FILE.lean` once and writes up to four files into `--out`:
 
-- `lemmas.mmd` draws the theorem dependency `flowchart TD`, capped at 60 nodes. Each lemma leads with its docstring summary, clipped on word or clause boundaries, above its short name, and the legend notes `Arrows mean uses`. Solid edges cross compiler auxiliaries only. Dotted `via def` edges cross user definitions, opaques, or inductives. Thick edges trace shortest unproven paths.
-- `proof.mmd` draws the proof tree `flowchart TD` when the theorem has tactic steps, capped at 40 blocks. Boxes omit type and binder preambles and strip repeated parent prefixes like `mp.` from nested splits. They translate the standard Lean case tags `mp`, `mpr`, `inl`, `inr`, `zero`, `succ`, `nil`, `cons`, `true`, and `false` into plain English. Without `--tactics`, boxes omit raw tactic scripts and show claims, new local assumptions, invoked lemmas, and outcomes: `Proven`, `Unproven gap (sorry)`, `Failing step`, `Open goal`, or `Depends on unproven gap`.
+- `lemmas.mmd` draws the theorem dependency `flowchart TD`, with a soft budget of 60 lemma nodes. Required paths to findings can exceed that budget. Each lemma leads with its docstring summary, clipped on word or clause boundaries, above its short name, and the legend notes `Arrows mean uses`. Solid edges cross compiler auxiliaries only. Dotted `via def` edges cross user definitions, opaques, or inductives. Thick edges trace shortest unproven paths.
+- `proof.mmd` draws the proof tree `flowchart TD` when the theorem has tactic steps, with a soft budget of 40 blocks. It can exceed the budget when findings must remain visible or no subtree can be collapsed. Boxes omit type and binder preambles and strip repeated parent prefixes like `mp.` from nested splits. They translate the standard Lean case tags `mp`, `mpr`, `inl`, `inr`, `zero`, `succ`, `nil`, `cons`, `true`, and `false` into plain English. Without `--tactics`, boxes omit raw tactic scripts and show claims, new local assumptions, invoked lemmas, and outcomes: `Proven`, `Unproven gap (sorry)`, `Failing step`, `Open goal`, or `Depends on unproven gap`.
 - `report.md` lists the audit verdict, shortest unproven paths, full axiom list, untruncated hypotheses, goals, and tactic scripts per block, lemma statements, and Lean diagnostics scoped to the target theorem.
 - `facts.json` stores `format: 1` JSON from `scripts/lean/Extract.lean`.
 

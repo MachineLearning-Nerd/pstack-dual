@@ -24,9 +24,9 @@ def snapshot(source: Path, destination: Path) -> dict:
     for name in ("deslop", "control-cli", "control-ui"):
         shutil.copytree(source / "cursor-team-kit/skills" / name, destination / "cursor-team-kit/skills" / name)
     shutil.copyfile(source / "cursor-team-kit/LICENSE", destination / "cursor-team-kit/LICENSE")
-    version = json.loads((destination / "pstack/.cursor-plugin/plugin.json").read_text())["version"]
+    version = json.loads((destination / "pstack/.cursor-plugin/plugin.json").read_text(encoding="utf-8"))["version"]
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
-    files = {str(p.relative_to(destination)): hashlib.sha256(p.read_bytes()).hexdigest()
+    files = {p.relative_to(destination).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in sorted(destination.rglob("*")) if p.is_file()}
     return {"repository": REPOSITORY, "commit": commit, "pstack_version": version, "files": files}
 
@@ -49,9 +49,11 @@ def main() -> int:
             if not args.source_checkout:
                 source.mkdir()
                 for command in (["git", "init"], ["git", "remote", "add", "origin", REPOSITORY],
+                                ["git", "config", "core.autocrlf", "false"],
+                                ["git", "config", "core.eol", "lf"],
                                 ["git", "config", "core.sparseCheckout", "true"]):
                     subprocess.run(command, cwd=source, check=True, capture_output=True, timeout=30)
-                (source / ".git/info/sparse-checkout").write_text("/pstack/\n/cursor-team-kit/\n")
+                (source / ".git/info/sparse-checkout").write_bytes(b"/pstack/\n/cursor-team-kit/\n")
                 subprocess.run(["git", "fetch", "--filter=blob:none", "--depth=1", "origin", args.commit], cwd=source, check=True, capture_output=True, timeout=180)
                 subprocess.run(["git", "checkout", "--detach", "FETCH_HEAD"], cwd=source, check=True, capture_output=True, timeout=180)
             actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
@@ -94,7 +96,7 @@ def main() -> int:
             (ROOT / "upstream").rename(backup)
             try:
                 shutil.copytree(incoming, ROOT / "upstream")
-                (ROOT / "upstream.lock.json").write_text(json.dumps(lock, indent=2) + "\n")
+                (ROOT / "upstream.lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8", newline="\n")
                 (ROOT / "upstream-reviews.json").write_bytes(reviews_bytes)
                 shutil.copyfile(incoming / "pstack/LICENSE", ROOT / "LICENSE")
                 subprocess.run([sys.executable, str(ROOT / "tools/build.py")], cwd=ROOT, check=True)

@@ -9,8 +9,8 @@ disable-model-invocation: true
 
 Read [pstack-harness](../pstack-harness/SKILL.md) before using this workflow.
 Its native-tool, role-config, scope, and permission contract takes precedence over
-backend-specific examples below. Every delegate inherits the current chat's model;
-never pass a model override, including when an imported example requests one.
+backend-specific examples below. Request inheritance by omitting native model overrides. Separate review contexts
+do not establish backend identity; follow the harness for evidence and reporting.
 Read only the references needed for this task.
 
 # Pstack help
@@ -65,15 +65,15 @@ Core supported workflows are investigation (how), bug fix, feature, and read-onl
 code review (pstack-review/interrogate). Interrogate keeps only findings an
 adversary proved with a run and the lead reproduced. Why answers from the commits
 and PR discussion behind the code and says what the record does not answer.
-Principles and local verification skills are preserved from upstream. Advanced orchestration, transcript mining, bot UI,
+Principles and local verification skills are preserved from upstream. Advanced orchestration, user-selected handoff analysis, bot UI,
 and overnight workflows are retained as an experimental library; inspect the
 host contract and prerequisites before using them. No automation is installed.
 
 The portable package bundles deslop, control-cli, control-ui, and create-skill.
-Every delegate inherits the current chat's model, including two-arm panels.
+Workers request the session model, including in two-arm panels.
 Setup configures efforts and panel size; legacy model choices are reported as
 ignored. Native agents or processes using the verified parent model must perform
-independent review. Panels are labeled independent same-model review.
+independent review. Report completed independent reviews and distinguish requested inheritance from verified identity.
 
 Answer from the relevant skill's actual instructions. Give a short task-specific
 prompt and cite the installed file. Do not claim installation, native agent

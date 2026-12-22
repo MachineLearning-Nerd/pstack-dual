@@ -1,35 +1,48 @@
 #!/usr/bin/env python3
-"""Aggregate actual saved evaluation receipts, including native Codex rollout calls."""
+"""Aggregate actual saved evaluation receipts, using only the selected run directories."""
 from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
-import re
 
 import evaluate
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def parent_workspace(events: str) -> Path | None:
-    for line in events.splitlines():
+def receipt_from_run(path: Path) -> dict:
+    record = json.loads(path.read_text())
+    events = (path.parent / "events.jsonl").read_text()
+    host = record["host"]
+    record["delegation_event_observed"] = evaluate.delegation_observed(events, host)
+    if host == "codex":
+        record["native_spawn_receipts"] = evaluate.codex_spawn_receipts(events)
+    if record["case"] == "native-delegation":
+        # Old reports attributed the parent's answer to the child; recheck rather
+        # than carrying that positive claim into a new summary. Never modify the input.
+        native_claims = {"read-only delegate returned the source symbol",
+                         "matching child returned the expected file and symbol citation",
+                         "successful native delegation omitted a model override and requested high effort"}
+        record["checks"] = [c for c in record.get("checks", []) if c not in native_claims]
         try:
-            event = json.loads(line)
-        except ValueError:
-            continue
-        thread_id = event.get("thread_id") if event.get("type") == "thread.started" else None
-        if not isinstance(thread_id, str) or not re.fullmatch(r"[0-9a-f-]{36}", thread_id):
-            continue
-        sessions = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))) / "sessions"
-        for path in sessions.glob(f"*/*/*/*{thread_id}*.jsonl"):
-            with path.open() as stream:
-                header = json.loads(stream.readline())
-            cwd = header.get("payload", {}).get("cwd", "")
-            if header.get("type") == "session_meta" and cwd.startswith("/tmp/pstack-eval-"):
-                return Path(cwd)
-    return None
+            for check in evaluate.verify_native_case(record, events):
+                if check not in record["checks"]:
+                    record["checks"].append(check)
+        except AssertionError as error:
+            record.update({"pass": False, "error": str(error)})
+    record.setdefault("upstream_commit", None)  # Unknown in older per-case receipts.
+    record["effective_model_identity"] = "unverified"
+    return record
+
+
+def source_summary(records) -> dict:
+    revisions = {r.get("upstream_commit") for r in records}
+    known = sorted(value for value in revisions if isinstance(value, str) and value)
+    homogeneous = len(revisions) == 1 and len(known) == 1
+    status = "recorded" if homogeneous else "mixed" if len(known) > 1 else "partial" if known else "unknown"
+    return {"upstream_commit": known[0] if homogeneous else None,
+            "upstream_revision_status": status, "recorded_upstream_commits": known}
 
 
 def main() -> int:
@@ -43,35 +56,25 @@ def main() -> int:
         if not run.is_dir() or not paths:
             parser.error(f"no completed receipts in {run}")
         for path in paths:
-            record = json.loads(path.read_text())
-            events = (path.parent / "events.jsonl").read_text()
-            record["delegation_event_observed"] = evaluate.delegation_observed(events, record["host"])
-            if record["host"] == "codex":
-                workspace = parent_workspace(events)
-                if workspace:
-                    record["native_spawn_receipts"] = evaluate.codex_spawn_receipts(events, workspace)
-                    record["delegation_event_observed"] |= bool(record["native_spawn_receipts"])
+            record = receipt_from_run(path)
             record["receipt_directory"] = str(path.parent.relative_to(ROOT))
             selected[record["host"], record["case"]] = record
     missing = [f"{host}:{case}" for host in evaluate.pstack.HOSTS for case in evaluate.CORE_CASES if (host, case) not in selected]
-    summary = {"upstream_commit": json.loads((ROOT / "upstream.lock.json").read_text())["commit"],
+    summary = {**source_summary(selected.values()),
                "missing_core_cases": missing, "results": sorted(selected.values(), key=lambda item: (item["case"], item["host"]))}
     (ROOT / "evals/latest.json").write_text(json.dumps(summary, indent=2) + "\n")
-    rows = ["# Live evaluation results", "", "Actual CLI runs; no simulated agent results.", "",
+    rows = ["# Live evaluation results", "", "Historical receipts from the selected runs, not new runs or proof of the current checkout.",
+            f"Upstream revision: {summary['upstream_commit'] or summary['upstream_revision_status']}.", "",
             "| Host | Case | Result | Seconds | Native delegation observed |", "| --- | --- | --- | --- | --- |"]
     for record in summary["results"]:
         rows.append(f"| {record['host']} | {record['case']} | {'PASS' if record['pass'] else 'FAIL'} | {record['duration_seconds']} | {record.get('delegation_event_observed', False)} |")
     rows += ["", f"Missing core cases: {', '.join(missing) if missing else 'none'}.", "",
              "Investigation and review graders assert project files remain unchanged. Bug/feature", "graders independently exercise CLI edge cases and existing behavior. The native-delegation",
              "case checks explicit model/effort arguments and the returned source symbol.", "",
-             "Native observation comes from Claude tool events or the exact evaluation parent's",
-             "Codex rollout. It establishes a recorded delegation attempt; parent reports and",
-             "application checks supply completion evidence. No unrelated session messages are read.", "",
-             "Local logs are ignored by Git; evals/latest.json retains the nonsecret grader receipts.",
-             "Codex 0.162.0 ephemeral sessions failed full-context delegation during the initial",
-             "run. The final tests use normal sessions, and the adapter handles rejected spawns.",
-             "This Codex tool catalog did not expose agent_type, so the native spawns received",
-             "persona briefings. Claude's native pstack-reviewer and pstack-effort-high loaded.",
+             "Native observation uses only the selected run's structured events. The native case",
+             "requires evidence of completion and spawn arguments. Missing evidence fails that gate.",
+             "These checks do not attest which backend served the request. No private host session store is read.",
+             "Local logs are ignored by Git.", "",
              "These cases do not establish advanced cloud/overnight workflow coverage.", ""]
     (ROOT / "docs/LIVE_RESULTS.md").write_text("\n".join(rows))
     print(json.dumps({"cases": len(selected), "passed": sum(bool(r["pass"]) for r in selected.values()), "missing_core_cases": missing}))

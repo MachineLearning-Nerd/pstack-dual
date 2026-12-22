@@ -13,8 +13,7 @@ its [effort contract](../../pstack-harness/SKILL.md#task-difficulty-and-effort).
    defect. Revert experimental changes for disproved hypotheses. If reproduction
    is unavailable, report the cause as unconfirmed and name the missing evidence.
 3. Plan the smallest justified fix. Name the affected data shape. Use architect
-   when the fix crosses a function boundary. Every designer and worker inherits
-   the current chat's model. Delegate one
+   when the fix crosses a function boundary. Request model inheritance for every designer and worker. Delegate one
    implementation worker on the resolved bug-fix role when available; it writes
    in an isolated worktree, or serially in this checkout if isolation fails.
    Use a native investigation loop only when available; otherwise continue the

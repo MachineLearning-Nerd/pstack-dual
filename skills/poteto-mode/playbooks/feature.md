@@ -18,8 +18,7 @@ Read pstack-harness for native mechanics and its
    Resolve the feature role for configured effort. Use independent worktrees for
    concurrent writers; serialize if isolation is unavailable. When a substantial
    implementation has multiple valid shapes, use arena for at least two candidates
-   and independent cross-judging. Every candidate and judge inherits the current
-   chat's model. Review actual candidate diffs and record the winning tradeoff.
+   and independent cross-judging. Request inheritance for every candidate and judge. Review actual candidate diffs and record the winning tradeoff.
    Report unavailable comparison or independent judging rather than claiming it ran.
    Re-ground changes to upstream-derived files against the original source.
    Port shared-primitive improvements to every consumer and verify each consumer.

@@ -200,24 +200,34 @@
       "evidence": [
         "tools/build.py"
       ],
-      "reason": "Adapt upstream delegation and setup language to the portable role contract: inherited model, independent contexts and configurable effort.",
+      "reason": "Adapt upstream delegation and setup language to the portable role contract: requested inheritance, independent contexts and configurable effort.",
       "sha256": "e41952810df24c07a21ad10ebc2674a3350a03d4961a273fb6f681de87150a13"
     },
-    "pstack/docs/guide/07-overnight.md": {
+    "pstack/docs/guide/06-verify-and-ship.md": {
       "disposition": "adapted",
       "evidence": [
+        "tools/templates/guide/pr-lifecycle.md",
         "tools/build.py"
       ],
-      "reason": "Adapt upstream delegation and setup language to the portable role contract: inherited model, independent contexts and configurable effort.",
+      "reason": "Pin upstream guide sections masked by the portable documentation. Reconcile any changed source before updating; retain host privacy, authorization and independent verification gates.",
+      "sha256": "994366cec9bd2ad73e32ab3bcea516d0f063f848602efb32c51ebf801e526a8b"
+    },
+    "pstack/docs/guide/07-overnight.md": {
+      "disposition": "synthesized",
+      "evidence": [
+        "tools/templates/guide/07-overnight.md",
+        "tools/build.py"
+      ],
+      "reason": "Pin upstream guide sections masked by the portable documentation. Reconcile any changed source before updating; retain host privacy, authorization and independent verification gates.",
       "sha256": "5bd1a4336b09947832d3b58afb22bcdfbe698ff76c1bdaab23af545f04cf8e60"
     },
     "pstack/docs/guide/09-make-it-yours.md": {
       "disposition": "adapted",
       "evidence": [
-        "tools/build.py",
-        "overrides/no-prose/SKILL.md"
+        "tools/templates/guide/personal-mode.md",
+        "tools/build.py"
       ],
-      "reason": "Clarify that no-prose starts read-only; writing replacements or running a live ablation requires separately scoped authorization. Preserve the original guide in the locked snapshot. Model selection stays in the host session; reviewer roles request only effort and independent work.",
+      "reason": "Pin upstream guide sections masked by the portable documentation. Reconcile any changed source before updating; retain host privacy, authorization and independent verification gates.",
       "sha256": "13b1a5d079d5d493f9e9ab97bf3461b7eacd882bdc848bcb75bfd3ae810ddd51"
     },
     "pstack/docs/guide/README.md": {
@@ -225,7 +235,7 @@
       "evidence": [
         "tools/build.py"
       ],
-      "reason": "Adapt upstream delegation and setup language to the portable role contract: inherited model, independent contexts and configurable effort.",
+      "reason": "Adapt upstream delegation and setup language to the portable role contract: requested inheritance, independent contexts and configurable effort.",
       "sha256": "5c888d034d38f380789fad57c2c6fa7307ace803a0622cdde9e57fa2afe182de"
     },
     "pstack/docs/harness/claude-code.md": {
@@ -246,12 +256,28 @@
       "reason": "Version-only update to 0.15.51 in the official plugin manifest; retain as source, do not install a Cursor plugin or import its host settings.",
       "sha256": "2c873f28bbb638662ccbf5fcd9600c26fe872b63eb04a1fb29e773fe4044a622"
     },
-    "pstack/skills/automate-me/SKILL.md": {
-      "disposition": "adapted",
+    "pstack/skills/architect/SKILL.md": {
+      "disposition": "overridden",
       "evidence": [
-        "tools/build.py"
+        "overrides/architect/SKILL.md"
       ],
-      "reason": "Adapt upstream delegation and setup language to the portable role contract: inherited model, independent contexts and configurable effort.",
+      "reason": "Keep the upstream two-sketch design and pass the configured architect panel to Arena for contested designs.",
+      "sha256": "aea83d7aa109eb73402182701b14c289844663ad9c8f959fedbef2df66787ce0"
+    },
+    "pstack/skills/arena/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/arena/SKILL.md"
+      ],
+      "reason": "Pin the original runner/judge contract so edits cannot be swallowed by a line transformation. Preserve the full arena workflow with caller-selected panel, independent grading with inheritance requested and no model override.",
+      "sha256": "24366948a9546dcb7dfc15a5cf7a4571edd917a8c1efef060b458a0fad608053"
+    },
+    "pstack/skills/automate-me/SKILL.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/automate-me/SKILL.md"
+      ],
+      "reason": "Replace host transcript mining and automatic publication with user-selected evidence, an interview fallback, and approved project-local edits.",
       "sha256": "ffdb2db6d56b29518f50837d4e5d9194034bb3a767d77eb76efe82351ab1489c"
     },
     "pstack/skills/blast-radius/SKILL.md": {
@@ -259,7 +285,7 @@
       "evidence": [
         "tools/build.py"
       ],
-      "reason": "Adapt upstream delegation and setup language to the portable role contract: inherited model, independent contexts and configurable effort.",
+      "reason": "Adapt upstream delegation and setup language to the portable role contract: requested inheritance, independent contexts and configurable effort.",
       "sha256": "4248d03e22365207d2e5f90c9542720f80a88a6b42fd542ef88dde3cf9f9223f"
     },
     "pstack/skills/how/SKILL.md": {
@@ -279,7 +305,7 @@
         "docs/PARITY.md",
         "docs/RELEASES.md"
       ],
-      "reason": "Reviewed 0.15.35 rewrite: adversaries run arena Phase A steps 3-4 and B, prove each finding with a run, and the lead keeps only findings a rerun confirms; rubric and lead-judgment references were deleted. Override adopts the run-proven flow and output, uses worktrees per adversary, resolves interrogate reviewers for effort and arm count, and labels the panel independent same-model review.",
+      "reason": "Reviewed 0.15.35 rewrite: adversaries run arena Phase A steps 3-4 and B, prove each finding with a run, and the lead keeps only findings a rerun confirms; rubric and lead-judgment references were deleted. Override adopts the run-proven flow and output, uses worktrees per adversary, resolves interrogate reviewers for effort and arm count, and labels the panel independent review with inheritance requested.",
       "sha256": "3f3c2e9b8cf6b180dba9f32a4aff85e5691b09805232468e37a0ba45437a9984"
     },
     "pstack/skills/no-prose/SKILL.md": {
@@ -381,12 +407,20 @@
       "reason": "Respect the user-selected readiness, base, diff and audience; publication is separate permission and not an instruction to monitor or land.",
       "sha256": "a14cf04833cd6a3eb899fb8814759c937294d0faa3da1ef09d568f45002026b4"
     },
+    "pstack/skills/poteto-mode/playbooks/pause-safely.md": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/poteto-mode/playbooks/pause-safely.md"
+      ],
+      "reason": "Keep the explicit stop and resumable handoff without implicit commits, pushes or loss of edits.",
+      "sha256": "77968cfe5f4a71a8cd33e0ae8ffcdbd88dd693a212c240457773e6c40c96c21d"
+    },
     "pstack/skills/poteto-mode/playbooks/perf-issue.md": {
       "disposition": "adapted",
       "evidence": [
         "tools/build.py"
       ],
-      "reason": "Adapt upstream delegation and setup language to the portable role contract: inherited model, independent contexts and configurable effort.",
+      "reason": "Adapt upstream delegation and setup language to the portable role contract: requested inheritance, independent contexts and configurable effort.",
       "sha256": "0eb3130e34798cdc0971eb1b3582856cb81023ccab0abeb64301458660be15a1"
     },
     "pstack/skills/poteto-mode/playbooks/refactoring.md": {
@@ -394,7 +428,7 @@
       "evidence": [
         "tools/build.py"
       ],
-      "reason": "Adapt upstream delegation and setup language to the portable role contract: inherited model, independent contexts and configurable effort.",
+      "reason": "Adapt upstream delegation and setup language to the portable role contract: requested inheritance, independent contexts and configurable effort.",
       "sha256": "f11ff3c3ff0ea09d3ce2db0a3c11be3a3c11c279c04b83324723d0e0f984755b"
     },
     "pstack/skills/poteto-mode/playbooks/session-pickup.md": {
@@ -504,6 +538,24 @@
       ],
       "reason": "Use an isolated fake explicit local toolchain to retain process/abort tests without permitting custom environment commands or installing tools.",
       "sha256": "e5b12c3cbb50cf60f8dc2cc90060d3623922ee39b0599062d63443228391b067"
+    },
+    "pstack/skills/statechart/scripts/test/lean-live.test.ts": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/statechart/scripts/test/lean-live.test.ts",
+        "overrides/statechart/scripts/test/lean-cli.test.ts"
+      ],
+      "reason": "Test real extraction in a fresh per-test scratch root and prevent ambient replay from silently satisfying live parity.",
+      "sha256": "22dbeea6bbfb9c1c14e077d6c41af0e978ac61526157725472fb037c304b0121"
+    },
+    "pstack/skills/statechart/scripts/worker.ts": {
+      "disposition": "overridden",
+      "evidence": [
+        "overrides/statechart/scripts/worker.ts",
+        "overrides/statechart/scripts/test/lean-cli.test.ts"
+      ],
+      "reason": "Distinguish a replay from current proof evidence in the human-readable report and both chart titles; retain original fresh output and reviewable facts.",
+      "sha256": "9a2ef071a41d68a93d67b4723558307d09bfbf9ff7c17591d5d797710a589f58"
     },
     "pstack/skills/swarm/SKILL.md": {
       "disposition": "overridden",

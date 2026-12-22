@@ -15,6 +15,9 @@ const entryTs = path.join(here, "../statechart.ts");
 const launcher = path.join(here, "../statechart");
 const read = (file: string) => fs.readFileSync(file, "utf8");
 
+const replayNotice = "> **Replay of saved facts, not fresh verification.** Lean was not run.\n\n";
+const replayChart = (golden: string) => golden.replace(/^title: "/m, 'title: "Replay (not fresh verification): ');
+
 function runCli(input: {
   args: string[];
   env?: NodeJS.ProcessEnv;
@@ -44,13 +47,14 @@ for (const name of fs.readdirSync(corpus).sort()) {
       const expectedExit = Number(read(path.join(dir, "expected.exit")).trim());
       assert.equal(r.stderr, "");
       assert.equal(r.status, expectedExit);
-      assert.equal(read(path.join(out, "report.md")), read(path.join(dir, "report.md")));
-      assert.equal(read(path.join(out, "lemmas.mmd")), read(path.join(dir, "lemmas.mmd")));
+      assert.equal(read(path.join(out, "report.md")), replayNotice + read(path.join(dir, "report.md")));
+      assert.ok(r.stdout.startsWith(replayNotice));
+      assert.equal(read(path.join(out, "lemmas.mmd")), replayChart(read(path.join(dir, "lemmas.mmd"))));
       assert.equal(read(path.join(out, "facts.json")), read(path.join(dir, "facts.json")));
       const expectedProof = path.join(dir, "proof.mmd");
       if (fs.existsSync(expectedProof)) {
         const proofText = read(path.join(out, "proof.mmd"));
-        assert.equal(proofText, read(expectedProof));
+        assert.equal(proofText, replayChart(read(expectedProof)));
         if (expectedExit === 1) {
           assert.match(
             proofText,
@@ -94,6 +98,78 @@ test("POSIX launcher dispatches .lean files and writes default <short-name>-proo
     });
     assert.equal(mismatch.status, 2);
     assert.match(mismatch.stderr, /do not match requested/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("replay rejects a conflicting namespace even when both names end in main", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-replay-identity-"));
+  try {
+    const out = path.join(tmp, "out");
+    const dir = path.join(corpus, "Clean");
+    const r = runCli({ args: [path.join(dir, "Clean.lean"), "Other.main", "--out", out],
+      env: { STATECHART_LEAN_REPLAY: dir } });
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /do not match requested Clean\.lean Other\.main/);
+    assert.equal(fs.existsSync(out), false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("the live corpus test cannot pass using matching replay instead of a missing compiler", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-live-isolation-"));
+  try {
+    const sysroot = path.join(tmp, "missing-sysroot");
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT; // This is a separate test runner, not a nested test.
+    delete env.STATECHART_LEAN_EXTRACT_CMD;
+    const r = spawnSync(process.execPath, [
+      "--test", "--test-reporter=tap", "--test-name-pattern=live Lean v4.34.1 corpus parity: Clean$|^live extraction isolates facts",
+      path.join(here, "lean-live.test.ts"),
+    ], {
+      encoding: "utf8", timeout: 15_000,
+      env: { ...env, LEAN_SYSROOT: sysroot,
+        STATECHART_LEAN_REPLAY: path.join(corpus, "Clean"),
+        PSTACK_LEAN_SCRATCH_ROOT: path.join(tmp, "wrong-scratch") },
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /not ok [^\n]*live Lean v4\.34\.1 corpus parity: Clean/);
+    assert.match(r.stdout, /not ok [^\n]*live extraction isolates facts/);
+    assert.match(r.stdout, /missing-sysroot/);
+    assert.doesNotMatch(r.stdout, /do not match requested|must be inside PSTACK_LEAN_SCRATCH_ROOT/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("mocked compiler output keeps the original non-replay report and charts", { skip: process.platform === "win32" }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-mock-compiler-"));
+  try {
+    const dir = path.join(corpus, "Clean");
+    const input = path.join(tmp, "Clean.lean");
+    fs.copyFileSync(path.join(dir, "Clean.lean"), input);
+    const sysroot = path.join(tmp, "mock-toolchain");
+    const bin = path.join(sysroot, "bin");
+    fs.mkdirSync(bin, { recursive: true });
+    fs.writeFileSync(path.join(bin, "lake"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    fs.writeFileSync(path.join(bin, "lean"), [
+      "#!/usr/bin/env node",
+      "if (process.argv[2] === '--version') { console.log('Lean version 4.34.1'); process.exit(0); }",
+      "const fs = require('node:fs');",
+      "fs.writeFileSync(process.argv[5], JSON.stringify(JSON.parse(fs.readFileSync(" +
+        JSON.stringify(path.join(dir, "facts.json")) + ",'utf8'))));",
+    ].join("\n"), { mode: 0o755 });
+    const out = path.join(tmp, "out");
+    const r = runCli({ args: [input, "Clean.main", "--out", out], env: {
+      LEAN_SYSROOT: sysroot, PSTACK_LEAN_SCRATCH_ROOT: tmp,
+      STATECHART_LEAN_REPLAY: "", STATECHART_LEAN_EXTRACT_CMD: "",
+    } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.doesNotMatch(r.stdout, /Replay of saved facts/);
+    for (const name of ["report.md", "lemmas.mmd", "proof.mmd", "facts.json"])
+      assert.equal(read(path.join(out, name)), read(path.join(dir, name)));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -354,11 +430,11 @@ test("lean CLI supports --tactics and --view and exits 2 when a view tries to hi
     assert.equal(rView.status, 0);
     const lemmasMmd = read(path.join(viewOut, "lemmas.mmd"));
     const proofMmd = read(path.join(viewOut, "proof.mmd"));
-    assert.match(lemmasMmd, /title: "Doubling is always even"/);
+    assert.match(lemmasMmd, /title: "Replay \(not fresh verification\): Doubling is always even"/);
     assert.match(lemmasMmd, /Core facts/);
     assert.match(lemmasMmd, /Plain main/);
     assert.doesNotMatch(lemmasMmd, /double_zero/);
-    assert.match(proofMmd, /title: "Proof by induction"/);
+    assert.match(proofMmd, /title: "Replay \(not fresh verification\): Proof by induction"/);
     assert.match(proofMmd, /Every double is even/);
     assert.match(proofMmd, /Start at zero/);
 

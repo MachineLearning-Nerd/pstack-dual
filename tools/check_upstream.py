@@ -30,7 +30,7 @@ def load_json(path: Path, errors: list[str]) -> object:
 
 
 def route(source: str) -> tuple[str | None, str]:
-    if source in {'pstack/docs/guide/01-setup.md', 'pstack/docs/harness/claude-code.md'}:
+    if source in {'pstack/docs/guide/01-setup.md', 'pstack/docs/guide/07-overnight.md', 'pstack/docs/harness/claude-code.md'}:
         return source.removeprefix('pstack/'), 'synthesized'
     for prefix, destination in (
         ('pstack/skills/', 'skills/'),

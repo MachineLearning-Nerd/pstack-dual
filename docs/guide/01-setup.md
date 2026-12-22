@@ -22,8 +22,7 @@ catalog. A successful filesystem check is not proof they loaded.
 
 Invoke `$setup-pstack` in Codex or `/setup-pstack` in Claude Code. The
 [setup workflow](../../skills/setup-pstack/SKILL.md) checks the installation.
-You need no role configuration to use it. By default, delegates inherit the chat
-model and effort; a panel uses two independent agents. If you want a smaller
+You need no role configuration to use it. By default, delegates request inheritance of the chat model and effort; a panel requests two independent agents. An omitted override does not verify the effective model. If you want a smaller
 budget, reduce the panel size or select a supported effort in the
 [role configuration](../../skills/pstack-harness/references/models.md).
 Legacy role model selections are ignored and reported, never forwarded.

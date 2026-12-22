@@ -3,7 +3,7 @@
 Configuration is JSON, schema version 1. Each host has an optional default, roles,
 and panels. A project setting beats the user setting for the requested role's
 effort and panel size; an unspecified role inherits the host default or session.
-Every arm inherits the current chat's model. Panel entries remain separate arms.
+Every arm requests the current chat's model. Panel entries remain separate arms.
 Model selection stays in the chat, under the user's control.
 
 ```json
@@ -33,11 +33,11 @@ low, medium, high, xhigh, max, and (Codex only) ultra when the selected model
 supports it. Effort changes do not select another model. No provider crossing is implicit.
 
 Code roles: feature, refactoring, bug-fix, perf-issue, hillclimb, swarm workers.
-Judgment roles: judgment and prose, hardest tasks, reflect judgment, reflect
-divergent, reflect synthesizer, trail reviewer.
-Other roles: default, reflect tooling.
-Retired roles: how explorer, how explainer, why investigators, why synthesizer.
-Upstream no longer delegates them. Existing configs that name them stay valid;
+Judgment roles: judgment and prose, hardest tasks, trail reviewer.
+Other role: default.
+Retired roles: how explorer, how explainer, why investigators, why synthesizer,
+reflect tooling, reflect judgment, reflect divergent, reflect synthesizer.
+Their current workflows no longer delegate them. Existing configs that name them stay valid;
 `validate-config` lists them under `retired_roles`, and `resolve` rejects them.
 Panels: arena runners, arena cross-judge pool, architect runners, interrogate reviewers.
 

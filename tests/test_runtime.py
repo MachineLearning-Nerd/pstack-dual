@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -63,7 +65,8 @@ class RuntimeTests(unittest.TestCase):
         for host in pstack.HOSTS:
             for name, body in pstack.native_agents(self.root, host).items():
                 with self.subTest(host=host, name=name):
-                    self.assertIn(str(worker), body.decode() if isinstance(body, bytes) else body)
+                    prompt = tomllib.loads(body.decode())["developer_instructions"] if host == "codex" else body.decode()
+                    self.assertIn(str(worker), prompt)
         for name in ("no-prose", "reframe"):
             for directory in (".agents", ".claude"):
                 skill = self.root / directory / "skills" / name
@@ -77,6 +80,96 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn("starts with a read-only audit", section)
         self.assertIn("does not edit files or run a live evaluation unless those actions are separately authorized", section)
         self.assertIn("proposes removals with evidence, not automatic deletions", section)
+
+    def test_selector_lint_accepts_mentions_but_rejects_literal_dispatch(self) -> None:
+        path = Path("example.md")
+        for mention in ["This poem is a sonnet, the memo a fable.", "An archived run used GPT-5.",
+                        "Do not switch to Opus.", "The model: study the graph first.",
+                        'model: inherit', 'Read the receipt `model: null`.']:
+            pstack.check_portable_guidance(path, mention)
+        for instruction in ['model: vendor/new@1', 'model = "other"', '{"model":"other:4"}',
+                            '`--model lab/new+rev`', 'Pick haiku for reviews.', 'Use model `vendor/name@123` for the judge.']:
+            with self.subTest(instruction=instruction), self.assertRaisesRegex(ValueError, "portable guidance"):
+                pstack.check_portable_guidance(path, instruction)
+
+    def test_doctor_cli_checks_actual_target_and_selected_hosts(self) -> None:
+        import os
+        project = self.root / "installed project"
+        project.mkdir()
+        # An invalid, unrelated global config must not affect project-local diagnostics.
+        home = self.root / "temporary home"
+        self.config(home, {"version": 99})
+        env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home)}
+        def run(*args):
+            return subprocess.run([sys.executable, str(ROOT / "tools/pstack.py"), *args],
+                                  text=True, capture_output=True, env=env)
+        def doctor():
+            return run("doctor", "--project", str(project))
+        self.assertNotEqual(doctor().returncode, 0)
+        installed = run("install", "--agents", "codex", "--target", str(project))
+        self.assertEqual(installed.returncode, 0, installed.stderr)
+        env.update(LC_ALL="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")
+        valid = doctor()
+        self.assertEqual(valid.returncode, 0, valid.stderr)
+        self.assertEqual(set(json.loads(valid.stdout)["native_files"]), {"codex"})
+        skill = project / ".agents/skills/arena/SKILL.md"
+        original = skill.read_bytes()
+        skill.write_bytes(original + b"\nmodel: lab/selected@rev")
+        bad = doctor()
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("arena/SKILL.md", bad.stderr.replace("\\", "/"))
+        skill.write_bytes(original)
+        wrapper = project / ".codex/agents/poteto-agent.toml"
+        original = wrapper.read_bytes()
+        wrapper.write_bytes(original + b"\n# changed")
+        self.assertNotEqual(doctor().returncode, 0)
+        wrapper.write_bytes(original)
+        # A new symlink in the installed bundle must not pull outside material into validation.
+        foreign = self.root / "unrelated directory"
+        foreign.mkdir()
+        (foreign / "SKILL.md").write_text("not part of this project")
+        link = project / ".pstack-dual/bundle/skills/not-enrolled"
+        link.symlink_to(foreign, target_is_directory=True)
+        self.assertNotEqual(doctor().returncode, 0)
+        link.unlink()
+        (project / ".agents/skills/arena").unlink()
+        self.assertNotEqual(doctor().returncode, 0)
+
+    def test_doctor_unicode_project_agent_toml(self) -> None:
+        project = self.root / "project 🔧"
+        project.mkdir()
+        for args in (["install", "--target", str(project), "--agents", "codex"],
+                     ["doctor", "--project", str(project)]):
+            result = subprocess.run([sys.executable, str(ROOT / "tools/pstack.py"), *args],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        expected = project / ".pstack-dual/bundle/skills/poteto-mode/worker.md"
+        actual = tomllib.loads((project / ".codex/agents/poteto-agent.toml").read_text(encoding="utf-8"))
+        self.assertIn(str(expected), actual["developer_instructions"])
+
+    @unittest.skipUnless(os.name == "posix", "Unix mode bits are POSIX-only")
+    def test_doctor_cli_detects_installed_launcher_losing_execute_permission(self) -> None:
+        pstack.install(self.root, ["codex"])
+        helper = self.root / ".agents/skills/statechart/scripts/statechart"
+        original = helper.stat().st_mode
+        doctor = [sys.executable, str(ROOT / "tools/pstack.py"), "doctor", "--project", str(self.root)]
+        self.assertEqual(subprocess.run(doctor, capture_output=True).returncode, 0)
+        helper.chmod(original & ~0o111)
+        result = subprocess.run(doctor, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("installed helper not executable", result.stderr)
+        helper.chmod(original)
+        self.assertEqual(subprocess.run(doctor, capture_output=True).returncode, 0)
+
+    def test_retired_reflect_roles_are_readable_but_not_active(self) -> None:
+        roles = {key: {"effort": "low"} for key in ("reflect tooling", "reflect judgment",
+                                                     "reflect divergent", "reflect synthesizer")}
+        config = {"version": 1, "codex": {"roles": roles}}
+        pstack.validate_config(config)
+        self.assertEqual(pstack.retired_roles(config), sorted(roles))
+        for role in roles:
+            with self.assertRaisesRegex(ValueError, "retired role"):
+                pstack.resolve("codex", self.root, role)
 
     def test_missing_indexed_principle_and_playbook_fail_validation(self) -> None:
         bundle = self.root / "skills"
@@ -107,7 +200,8 @@ class RuntimeTests(unittest.TestCase):
 
     def test_generated_arena_judges_on_the_current_chat_model(self) -> None:
         text = (ROOT / "skills/arena/SKILL.md").read_text()
-        self.assertIn("independent same-model judgment", text)
+        self.assertIn("independent review with inheritance requested", text)
+        self.assertIn("only with host evidence of both identities", text)
         self.assertNotIn("never from the parent's vendor", text)
         self.assertNotRegex(text, r"gemini-|claude-fable-")
 
@@ -185,7 +279,7 @@ class RuntimeTests(unittest.TestCase):
 
     def test_legacy_model_identifiers_are_opaque_on_both_hosts(self) -> None:
         for host in pstack.HOSTS:
-            for model in ("vendor/future:release", "other-family", "other.family[1]"):
+            for model in ("vendor/future:release", "other-family", "other.family[1]", "vendor@20251001"):
                 with self.subTest(host=host, model=model):
                     self.config(self.root, {"version": 1, host: {"default": {"model": model}}})
                     arm, = pstack.resolve(host, self.root, "feature", self.root / "empty")
@@ -220,7 +314,7 @@ class RuntimeTests(unittest.TestCase):
         for path, data in files.items():
             header = data.decode().split("---", 2)[1]
             with self.subTest(agent=path):
-                self.assertIsNone(re.search(r"^model\s*:", header, re.M))
+                self.assertEqual(re.findall(r"^model\s*:\s*(.+)$", header, re.M), ["inherit"])
         reviewer = files[".claude/agents/pstack-reviewer.md"].decode().split("---", 2)[1]
         self.assertIn("permissionMode: plan", reviewer)
 
