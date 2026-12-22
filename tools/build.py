@@ -131,7 +131,25 @@ def generate(destination: Path) -> None:
     guide = destination / "docs/guide"
     shutil.copytree(ROOT / "upstream/pstack/docs/guide", guide)
     for path in guide.rglob("*.md"):
-        path.write_text("<!-- Historical upstream guide adapted for paths; see ../../PORTING.md for support status. -->\n" + adapt(path.read_text()))
+        body = adapt(path.read_text())
+        if path.relative_to(guide).as_posix() == "09-make-it-yours.md":
+            body = replace_once(
+                body, r"^\[`/no-prose`\]\([^\n]+?\) audits unstructured[^\n]*$",
+                "[`/no-prose`](../../skills/no-prose/SKILL.md) starts with a read-only audit of the named "
+                "agent-facing instruction files. It identifies wording that existing checks enforce, proposes "
+                "new checks where needed, and can design a blinded comparison for judgment calls using the "
+                "[Eval playbook](../../skills/poteto-mode/playbooks/eval.md). It does not edit files or run "
+                "a live evaluation unless those actions are separately authorized.",
+                "no-prose guide audit paragraph",
+            )
+            body = replace_once(
+                body, r"^`/correct` and `/no-prose` split the work\.[^\n]*$",
+                "`/correct` and `/no-prose` split the work. `/correct` starts from recurring agent mistakes "
+                "and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and proposes "
+                "removals with evidence, not automatic deletions.",
+                "no-prose guide comparison paragraph",
+            )
+        path.write_text("<!-- Historical upstream guide adapted for paths; see ../../PORTING.md for support status. -->\n" + body)
     harness = destination / "docs/harness"
     if (ROOT / "upstream/pstack/docs/harness").is_dir():
         shutil.copytree(ROOT / "upstream/pstack/docs/harness", harness)

@@ -177,6 +177,15 @@
       "reason": "Preserve this original automation resource as dormant reference. No routine, credentials, registration or external action is enabled.",
       "sha256": "e0bba594547834f013ec805915610eb597e7929efe3ffbe85ae00339ee16d474"
     },
+    "pstack/docs/guide/09-make-it-yours.md": {
+      "disposition": "adapted",
+      "evidence": [
+        "tools/build.py",
+        "overrides/no-prose/SKILL.md"
+      ],
+      "reason": "Clarify that no-prose starts read-only; writing replacements or running a live ablation requires separately scoped authorization. Preserve the original guide in the locked snapshot.",
+      "sha256": "13b1a5d079d5d493f9e9ab97bf3461b7eacd882bdc848bcb75bfd3ae810ddd51"
+    },
     "pstack/docs/harness/claude-code.md": {
       "disposition": "dormant-reference",
       "evidence": [

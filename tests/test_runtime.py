@@ -54,6 +54,14 @@ class RuntimeTests(unittest.TestCase):
                 self.assertIn("disable-model-invocation: true", (skill / "SKILL.md").read_text())
                 self.assertIn("allow_implicit_invocation: false", (skill / "agents/openai.yaml").read_text())
 
+    def test_no_prose_guide_matches_read_only_skill_contract(self) -> None:
+        self.assertIn("An audit is read-only.", (ROOT / "skills/no-prose/SKILL.md").read_text())
+        guide = (ROOT / "docs/guide/09-make-it-yours.md").read_text()
+        section = guide.split("## Prune agent-facing prose", 1)[1].split("## Author a focused skill", 1)[0]
+        self.assertIn("starts with a read-only audit", section)
+        self.assertIn("does not edit files or run a live evaluation unless those actions are separately authorized", section)
+        self.assertIn("proposes removals with evidence, not automatic deletions", section)
+
     def test_missing_indexed_principle_and_playbook_fail_validation(self) -> None:
         bundle = self.root / "skills"
         shutil.copytree(ROOT / "skills", bundle)
