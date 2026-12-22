@@ -48,17 +48,13 @@ def validate_entry(entry: Any, host: str) -> None:
         raise ValueError("role entries accept only model and effort")
     model = entry.get("model", "inherit-parent")
     effort = entry.get("effort", "inherit-parent")
-    if not isinstance(model, str) or not model or not re.fullmatch(r"[\w.\[\]-]+", model):
+    if not isinstance(model, str) or not model or not re.fullmatch(r"[\w.\[\]/:-]+", model):
         raise ValueError("model must be a nonempty model identifier")
     if not isinstance(effort, str) or effort not in EFFORTS | INHERIT:
         raise ValueError(f"unsupported effort: {effort}")
-    if host == "claude-code":
-        if model not in INHERIT | {"sonnet", "opus", "haiku", "fable"} and not model.startswith("claude-"):
-            raise ValueError(f"Claude cannot use model {model}")
-        if effort == "ultra":
-            raise ValueError("Claude does not accept ultra effort")
-    elif model not in INHERIT and (model.startswith(("claude-", "grok-")) or model in {"sonnet", "opus", "haiku", "fable"}):
-        raise ValueError(f"Codex cannot use Claude/Grok model {model}")
+    # The legacy model is diagnostic data only, never dispatched to a host.
+    if host == "claude-code" and effort == "ultra":
+        raise ValueError("Claude does not accept ultra effort")
 
 
 def validate_config(config: dict[str, Any]) -> None:
@@ -298,6 +294,23 @@ def uninstall(root: Path) -> dict[str, Any]:
     return {"removed_files": len(ledger["files"]), "config_preserved": True}
 
 
+# Model names are valid archival evidence and may occur in negative test data.
+# Reject recognizable selectors in the Markdown we actually ship as guidance.
+# Product names (e.g. a bot webhook) and formal verification models are not selectors.
+NAMED_MODEL = re.compile(
+    r"\b(?:opus|sonnet|haiku|fable)\b|\b(?:claude|gemini|gpt|grok)[- ]?\d|\bgemini-\*",
+    re.I,
+)
+
+
+def check_portable_guidance(path: Path, text: str) -> None:
+    if NAMED_MODEL.search(text):
+        raise ValueError(f"unadapted named model in portable guidance: {path}")
+    if re.search(r"pick your models|on the configured models|on a different model family|"
+                 r"ask more than one model|using your configured [\w-]+ model|cheaper models|model-to-task", text, re.I):
+        raise ValueError(f"role-specific model routing in portable guidance: {path}")
+
+
 def validate_bundle() -> dict[str, Any]:
     source = skills_root()
     skills = sorted(source.glob("*/SKILL.md"))
@@ -342,8 +355,9 @@ def validate_bundle() -> dict[str, Any]:
         if "node_modules" in path.relative_to(source).parts:
             continue
         text = path.read_text()
-        if re.search(r"~?/\.cursor/|grok-\d|gemini-\d|claude-(?:opus|fable|sonnet|haiku)-\d", text):
-            raise ValueError(f"unadapted Cursor path/model: {path}")
+        check_portable_guidance(path, text)
+        if re.search(r"~?/\.cursor/", text):
+            raise ValueError(f"unadapted Cursor path: {path}")
         for target in re.findall(r"(?<![\w./-])(references/[\w./-]+\.md)\b", text):
             if not (path.parent / target).exists() and not (path.parent.parent / target).exists():
                 raise ValueError(f"broken plain-text reference {target}: {path}")
@@ -355,6 +369,9 @@ def validate_bundle() -> dict[str, Any]:
                 continue
             if local and not (path.parent / local).exists():
                 raise ValueError(f"broken reference {target}: {path}")
+    for relative in ("docs/guide", "docs/harness"):
+        for path in (source.parent / relative).rglob("*.md"):
+            check_portable_guidance(path, path.read_text())
     return {"skills": len(skills), "references": "valid", "licenses": "present"}
 
 

@@ -287,21 +287,33 @@ def grade_native_delegation(host: str, calls: list[dict[str, Any]], completed: b
     return "successful native delegation omitted a model override and requested high effort"
 
 
-def run_case(host: str, case: str, run_dir: Path, timeout: int) -> dict[str, Any]:
+def evaluation_command(host: str, model: str | None = None) -> list[str]:
+    """Launch a separate isolated CLI, not a continuation of an interactive chat."""
+    if host == "codex":
+        command = ["codex", "exec", "--ignore-user-config", "-c", 'model_reasoning_effort="high"', "--sandbox", "workspace-write", "--json", "--color", "never", "-"]
+    elif host == "claude-code":
+        command = ["claude", "-p", "--effort", "high", "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--setting-sources", "project", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}', "--permission-mode", "acceptEdits", "--max-budget-usd", "5", "--allowedTools", "Read", "Glob", "Grep", "Edit", "Write", "Bash(python3 *)", "Bash(git diff *)", "Bash(git status *)", "Bash(git worktree *)", "Bash(git show *)", "Bash(git log *)", "Bash(git branch *)", "Agent", "Task", "Skill", "TodoWrite", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet"]
+    else:
+        raise ValueError(f"unknown evaluation host: {host}")
+    if model is not None:
+        if not re.fullmatch(r"[\w][\w./:\[\]-]*", model):
+            raise ValueError("expected a model identifier, not a CLI option")
+        command[2:2] = ["--model", model]
+    return command
+
+
+def run_case(host: str, case: str, run_dir: Path, timeout: int, model: str | None = None) -> dict[str, Any]:
     label = f"{host}-{case}"
     out = run_dir / label
     out.mkdir()
     print(f"START {label}", flush=True)
     started = time.monotonic()
-    record: dict[str, Any] = {"host": host, "case": case, "pass": False}
+    record: dict[str, Any] = {"host": host, "case": case, "pass": False, "requested_parent_model": model}
     with tempfile.TemporaryDirectory(prefix=f"pstack-eval-{label}-") as temp:
         project = Path(temp) / "project"
         prompt, _ = prepare(project, case, host)
         before = fingerprint(project)
-        if host == "codex":
-            command = ["codex", "exec", "--ignore-user-config", "--model", "gpt-6.1-sol", "-c", 'model_reasoning_effort="high"', "--sandbox", "workspace-write", "--json", "--color", "never", "-"]
-        else:
-            command = ["claude", "-p", "--model", "sonnet", "--effort", "high", "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--setting-sources", "project", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}', "--permission-mode", "acceptEdits", "--max-budget-usd", "5", "--allowedTools", "Read", "Glob", "Grep", "Edit", "Write", "Bash(python3 *)", "Bash(git diff *)", "Bash(git status *)", "Bash(git worktree *)", "Bash(git show *)", "Bash(git log *)", "Bash(git branch *)", "Agent", "Task", "Skill", "TodoWrite", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet"]
+        command = evaluation_command(host, model)
         environment = dict(os.environ)
         environment["CLAUDE_CODE_ENABLE_TODO_TOOLS"] = "1"
         environment.pop("CLAUDECODE", None)
@@ -351,12 +363,22 @@ def main() -> int:
     parser.add_argument("--hosts", nargs="+", choices=pstack.HOSTS, required=True)
     parser.add_argument("--cases", nargs="+", choices=CASES, default=list(CORE_CASES))
     parser.add_argument("--timeout", type=int, default=600)
+    for host in pstack.HOSTS:
+        parser.add_argument("--" + host + "-model", help="Optional model for this host's isolated evaluation session; default: CLI choice")
     args = parser.parse_args()
+    models = {host: getattr(args, host.replace("-", "_") + "_model") for host in pstack.HOSTS}
+    for host, model in models.items():
+        if model is not None and host not in args.hosts:
+            parser.error(f"model supplied for unselected host {host}")
+        try:
+            evaluation_command(host, model)
+        except ValueError as exc:
+            parser.error(str(exc))
     run_dir = ROOT / "evals/runs" / time.strftime("%Y%m%d-%H%M%S")
     run_dir.mkdir(parents=True)
     records = []
     with ThreadPoolExecutor(max_workers=2) as pool:
-        futures = [pool.submit(run_case, host, case, run_dir, args.timeout) for case in args.cases for host in args.hosts]
+        futures = [pool.submit(run_case, host, case, run_dir, args.timeout, models[host]) for case in args.cases for host in args.hosts]
         for future in as_completed(futures):
             records.append(future.result())
     summary = {"upstream_commit": json.loads((ROOT / "upstream.lock.json").read_text())["commit"],

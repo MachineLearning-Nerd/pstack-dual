@@ -74,7 +74,7 @@ Narrow questions and mechanical edits retain the documented shortcuts.
 
 | Original pstack | pstack-dual | Decision |
 | --- | --- | --- |
-| Chooses Opus and Grok for different roles by default. | Every delegate inherits the current chat's model. Legacy explicit model choices are ignored and reported. Effort and panel size remain configurable. | The user controls model selection in the chat. Panels provide independent same-model review, not model diversity. |
+| Chooses different vendor models by role. | Every delegate inherits the current chat's model. Legacy explicit model choices are ignored and reported. Effort and panel size remain configurable. | The user controls model selection in the chat. Panels provide independent same-model review, not model diversity. |
 | How spawns one read-only subagent that explores and explains in one pass. | Narrow one-function or one-file questions can be answered directly. Other questions get one fresh read-only explainer with the upstream brief. | Follow upstream's single-explainer design. Keep the small-question shortcut. |
 | Arena's cross-judge comes from another model vendor and is skipped when none can run. | The judge is a fresh read-only agent on the current chat's model that wrote no candidate. | Keep independent judging under the current-chat model policy; never call it model diversity. |
 | Features always run architect. Several valid implementation shapes require arena. | Substantial features compare at least two designs. Substantial implementations with multiple valid shapes use arena and independent cross-judging. Mechanical one-file edits may skip with a reason. | Restore the original comparison gates for substantial features. Keep the mechanical-edit shortcut. |

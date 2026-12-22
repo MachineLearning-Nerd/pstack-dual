@@ -99,7 +99,7 @@ checking passed, using Bun 1.4.3 in a disposable copy with frozen dependencies.
 The 0.15.32 statechart receipts above cover the retired `.mjs` scripts.
 
 For the 0.15.42 import at `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`, 66 Python
-tests passed, including new checks for retired roles, rejected Gemini and Fable
+tests passed, including new checks for retired roles, rejected upstream model
 slugs, missing plain-text references, and the same-model arena judge. The
 installed `scripts/statechart` launcher kept its executable bit and, on Node
 25.2.1, rejected a missing spec, an unknown option, and a missing config with
@@ -124,3 +124,13 @@ The official input is `cursor/plugins@aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`.
 The Python fixture suite passed **71/71**, including changed-source rollback, installer behavior with spaces, native wrapper and reviewer scope, and scratch-boundary controls. Five Node 24.24.0 Lean diagram suites (`lean-{cli,attribute,deps,steps,view}.test.ts`) passed **54/54**, using golden corpus replay and synthetic fixtures or a mocked local toolchain. Their fast-check 4.5.3 development dependency was installed only in the disposable copy with lifecycle scripts disabled.
 
 No live model evaluation, Claude Code runtime invocation, real Lean elaboration, TLC model check or external rendering was performed. The optional render/property suite was not completed: it provisions its own rendering packages. These receipts establish package/fixture behavior, not model quality, native Windows execution, proof correctness or live discovery in either host.
+
+## Choosing models for optional live evaluations
+
+The live evaluator starts separate, isolated native CLI processes, not the current
+interactive chat. By default it requests no parent model: the isolated CLI makes
+that choice. To reproduce a specific run, the caller can pass `--codex-model ID`
+and/or `--claude-code-model ID` for the selected hosts. The receipt's
+`requested_parent_model` records the request, not proof of which backend ran.
+Delegates still inherit the evaluation session's model. Existing archived
+receipts describe their original runs and are not rerun by this change.

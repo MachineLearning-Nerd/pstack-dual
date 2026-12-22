@@ -42,12 +42,27 @@ def adapt(text: str) -> str:
         "A read-only judge from a different model vendor scores every candidate against a rubric. When no model from another vendor can run, the coordinator skips the judge and picks the base itself.":
         "A fresh read-only judge on the current chat's model scores every candidate against a rubric, as independent same-model judgment. When no judge can run, the coordinator skips it and picks the base itself.",
         "for diverse-model review. Respect what the skill prescribes": "for independent same-model review. Respect what the skill prescribes",
+        "Ask more than one model the same question and merge the answers. Different models catch different real bugs.":
+        "Give independent reviewers on the current chat's model the same question and merge only verified findings.",
+        "subagents, models, specialized workflows, parallelism": "subagents, effort, specialized workflows, parallelism",
+        "parallelism, model-to-task, specialized workflows": "parallelism, task-appropriate effort, specialized workflows",
+        "using your configured perf-issue model (default `inherit-parent`)":
+        "on the current chat's model with the resolved perf-issue effort",
+        "using your configured refactoring model (default `inherit-parent`)":
+        "on the current chat's model with the resolved refactoring effort",
+        "Short works because the playbook holds the structure, and a Custom Mode keeps `/poteto-mode` in context on every turn. [Set up pstack](./01-setup.md#run-your-first-task) shows how to start one.":
+        "Short works because the playbook holds the structure. [Set up pstack-dual](./01-setup.md#run-your-first-task) shows how to invoke the skill in your host; invoke it again for a new task or after a handoff.",
+        "Install the plugin and pick your models.": "Install the adapters and choose effort and panel size.",
+        "has other models try to break the result": "uses independent reviewers to try to break the result",
+        "adversaries on the configured models": "independent reviewers on the current chat's model",
+        "a reviewer on a different model family": "a fresh reviewer on the current chat's model",
+        "routing, and model roles": "routing, and worker roles",
         "**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.":
         "**Act within scope.** Complete authorized reversible work. External messages and other external actions require authorization from the user's task; this skill grants none.",
     }
+    text = re.sub(r"(?:claude-(?:opus|fable|sonnet|haiku)-[\w.-]+|grok-\d[\w.-]*|gemini-\d[\w.-]*)", "inherit-parent", text)
     for before, after in substitutions.items():
         text = text.replace(before, after)
-    text = re.sub(r"(?:claude-(?:opus|fable|sonnet|haiku)-[\w.-]+|grok-\d[\w.-]*|gemini-\d[\w.-]*)", "inherit-parent", text)
     return text
 
 
@@ -131,6 +146,9 @@ def generate(destination: Path) -> None:
     guide = destination / "docs/guide"
     shutil.copytree(ROOT / "upstream/pstack/docs/guide", guide)
     for path in guide.rglob("*.md"):
+        if path.name == "01-setup.md":
+            shutil.copyfile(ROOT / "tools/templates/setup-guide.md", path)
+            continue
         body = adapt(path.read_text())
         if path.relative_to(guide).as_posix() == "09-make-it-yours.md":
             body = replace_once(
@@ -154,6 +172,9 @@ def generate(destination: Path) -> None:
     if (ROOT / "upstream/pstack/docs/harness").is_dir():
         shutil.copytree(ROOT / "upstream/pstack/docs/harness", harness)
         for path in harness.rglob("*.md"):
+            if path.relative_to(harness).as_posix() == "claude-code.md":
+                shutil.copyfile(ROOT / "tools/templates/claude-adapter.md", path)
+                continue
             path.write_text("> Historical upstream adapter. Its model, setup and tool examples are not active pstack-dual instructions. Follow the [portable host contract](../../skills/pstack-harness/SKILL.md), which takes precedence.\n\n" + path.read_text())
     else:
         harness.mkdir(parents=True)

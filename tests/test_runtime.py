@@ -38,6 +38,22 @@ class RuntimeTests(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertTrue((ROOT / "skills" / target).is_file())
 
+    def test_installed_guides_cannot_reinstate_named_models(self) -> None:
+        pstack.install(self.root, list(pstack.HOSTS))
+        base = self.root / ".pstack-dual/bundle"
+        for relative, bad in (("docs/guide/01-setup.md", "Use Fable after two failures."),
+                              ("docs/harness/claude-code.md", "Run Opus in the parent chat."),
+                              ("skills/arena/SKILL.md", "Ask more than one model.")):
+            path = base / relative
+            original = path.read_text()
+            try:
+                path.write_text(original + "\n" + bad)
+                with patch.object(pstack, "skills_root", return_value=base / "skills"):
+                    with self.subTest(path=relative), self.assertRaisesRegex(ValueError, "portable guidance"):
+                        pstack.validate_bundle()
+            finally:
+                path.write_text(original)
+
     def test_worker_briefs_and_manual_skills_in_both_host_layouts(self) -> None:
         pstack.install(self.root, list(pstack.HOSTS))
         bundle = self.root / ".pstack-dual/bundle/skills"
@@ -161,11 +177,20 @@ class RuntimeTests(unittest.TestCase):
         self.assertIsNone(arm["model"])
         self.assertIsNone(arm["effort"])
 
-    def test_bad_host_models_and_efforts_are_rejected(self) -> None:
-        for host, entry in [("codex", {"model": "opus"}), ("claude-code", {"model": "gpt-6-sol"}),
+    def test_malformed_legacy_identifiers_and_bad_efforts_are_rejected(self) -> None:
+        for host, entry in [("codex", {"model": []}), ("claude-code", {"model": "bad\nvalue"}),
                             ("claude-code", {"effort": "ultra"}), ("codex", {"effort": "typo"})]:
             with self.subTest(host=host, entry=entry), self.assertRaises(ValueError):
                 pstack.validate_config({"version": 1, host: {"default": entry}})
+
+    def test_legacy_model_identifiers_are_opaque_on_both_hosts(self) -> None:
+        for host in pstack.HOSTS:
+            for model in ("vendor/future:release", "other-family", "other.family[1]"):
+                with self.subTest(host=host, model=model):
+                    self.config(self.root, {"version": 1, host: {"default": {"model": model}}})
+                    arm, = pstack.resolve(host, self.root, "feature", self.root / "empty")
+                    self.assertIsNone(arm["model"])
+                    self.assertEqual(arm["ignored_model"], model)
 
     def test_empty_panel_unknown_role_and_unknown_fields_fail(self) -> None:
         for config in [{"version": 1, "codex": {"panels": {"arena runners": []}}},

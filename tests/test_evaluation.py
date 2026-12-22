@@ -12,6 +12,27 @@ import evaluate
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_unmodified_eval_fixture_cli(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp) / "example"
+            evaluate.prepare(project, "investigation", "codex")
+            self.assertEqual(json.loads(evaluate.cli(project, "tags", " AI ", "ai")), ["ai"])
+            self.assertEqual(evaluate.cli(project, "total", "1000", "500"), "1550")
+
+    def test_live_parent_command_defers_to_cli_unless_caller_selects(self) -> None:
+        for host, isolation in (("codex", "--ignore-user-config"), ("claude-code", "--setting-sources")):
+            with self.subTest(host=host):
+                default = evaluate.evaluation_command(host)
+                self.assertNotIn("--model", default)
+                self.assertIn(isolation, default)
+                name = "worker-lab/new:rev1"
+                selected = evaluate.evaluation_command(host, name)
+                index = selected.index("--model")
+                self.assertEqual(selected[index + 1], name)
+                self.assertEqual(selected[:index] + selected[index + 2:], default)
+                with self.assertRaises(ValueError):
+                    evaluate.evaluation_command(host, "--unsafe-option")
+
     def test_claude_string_messages_do_not_break_agent_receipts(self) -> None:
         events = "\n".join([json.dumps({"type": "system", "message": "progress"}),
             json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"model": "sonnet", "subagent_type": "pstack-effort-high"}}]}})])

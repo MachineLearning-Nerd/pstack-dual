@@ -165,7 +165,7 @@ Reviewed through `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`.
   Recall starts its own investigators.
 - How is one file with one read-only subagent and a short brief. Poteto-mode and
   its playbooks no longer route to how; they trace the code directly.
-- Default models moved to Fable 5.2, Opus 5.5, and Gemini 4 Carbon. Setup drops
+- Upstream changed the models assigned to its default roles. Setup drops
   the how and why roles and writes a `# defaults: 2` marker.
 
 ## Reconciliation for 0.15.42
@@ -185,12 +185,12 @@ Reviewed through `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`.
 - **Orchestrate.** pstack-harness maps the Cursor Project tracker, store, event
   subscriptions, and cloud workers to an approved `notes.md`, local worktree
   workers, and explicit `gh` or `watch-pr` status checks. No polling loop starts.
-- **Validation.** Gemini and Fable slugs are rewritten to inheritance, and the
+- **Validation.** Upstream model slugs are rewritten to inheritance, and the
   bundle check rejects any that remain. It also rejects plain-text
   `references/*.md` mentions whose file is missing. That gap had let the old how
   and interrogate overrides point at deleted references.
 
-Excluded: the new default models, the `# defaults: 2` marker and Grok-default
+Excluded: the new default models, the `# defaults: 2` marker and legacy defaults
 migration, the cross-vendor judge requirement, and cloud workers. Every delegate
 still inherits the chat model.
 
@@ -203,8 +203,8 @@ Only the pstack subtree and the lock's existing team-kit inputs are imported.
 | Version | Upstream change | Portable decision |
 | --- | --- | --- |
 | 0.15.43 | [Shorter skills and shared worker briefing](https://github.com/cursor/plugins/pull/1249) | Retain the condensed playbooks and principles. The worker brief is bundled and discoverable through native agents; it cannot grant new actions. |
-| 0.15.44 | [Gemini panel seat](https://github.com/cursor/plugins/pull/1283) | Preserve the original in the snapshot, not as an active model choice. |
-| 0.15.45 | [Gemini panel effort](https://github.com/cursor/plugins/pull/1284) | Keep the chat model and existing configured effort; no cross-provider routing or implicit spend. |
+| 0.15.44 | [Upstream panel seat](https://github.com/cursor/plugins/pull/1283) | Preserve the original in the snapshot, not as an active model choice. |
+| 0.15.45 | [Upstream panel effort](https://github.com/cursor/plugins/pull/1284) | Keep the chat model and existing configured effort; no cross-provider routing or implicit spend. |
 | 0.15.46 | [Windows and CRLF support](https://github.com/cursor/plugins/pull/1292) | Bring in the native statechart launcher and TLC output handling. |
 | 0.15.47 | [Reframe](https://github.com/cursor/plugins/pull/1324) | Add the read-only vocabulary and alternatives workflow. |
 | 0.15.48 | [Reframe ambiguous problem statements](https://github.com/cursor/plugins/pull/1326) | Distinguish possible problems and recommend a discriminating question or observation. |
